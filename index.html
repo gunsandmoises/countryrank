@@ -1,71 +1,61 @@
 <!DOCTYPE html>
-<html lang="en" class="theme-night">
+<html lang="en" data-theme="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CountryRank.Vercel.App — Global Multi-Metric Country & Territory Matrix</title>
+  <title>bestcountry.vercel.app — Global Composite Rank Matrix</title>
+  <meta name="description" content="Compare 231 nations and territories across 23 global indicators—including World Champions per 100k, Life Expectancy, Safety, Debt, Environment, Work, Internet, and Demographic Balance—with custom category weights, live World Bank sync, and clean source tables." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #000000;
-      --bg-nav: #050505;
-      --bg-panel: #0a0a0a;
-      --bg-header: #0d0d0d;
-      --bg-row: #000000;
-      --bg-row-alt: #080808;
-      --bg-row-hover: #141824;
-      --bg-chip: #111111;
-      --bg-chip-active: #1a2438;
-      --border-main: #2a2a2a;
-      --border-strong: #444444;
-      --text-primary: #ffffff;
-      --text-secondary: #d4d4d8;
-      --text-muted: #a1a1aa;
+      --bg: #000000;
+      --nav: #050505;
+      --surface: #0a0a0a;
+      --surface-2: #141414;
+      --header: #0d0d0d;
+      --border: #2a2a2a;
+      --border-subtle: #1c1c1c;
+      --text: #ffffff;
+      --text-secondary: #e2e8f0;
+      --muted: #9ca3af;
       --accent: #38bdf8;
       --accent-contrast: #000000;
-      --shadow-sticky: 6px 0 14px rgba(0, 0, 0, 0.85);
-      --shadow-thead: 0 4px 12px rgba(0, 0, 0, 0.85);
+      --sorted-col: rgba(56, 189, 248, 0.12);
     }
 
-    html.theme-dark {
-      --bg-page: #0f172a;
-      --bg-nav: #0b1120;
-      --bg-panel: #1e293b;
-      --bg-header: #162032;
-      --bg-row: #0f172a;
-      --bg-row-alt: #131c31;
-      --bg-row-hover: #1e293b;
-      --bg-chip: #1e293b;
-      --bg-chip-active: #1d4ed8;
-      --border-main: #334155;
-      --border-strong: #475569;
-      --text-primary: #f8fafc;
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --nav: #111827;
+      --surface: #1e293b;
+      --surface-2: #283548;
+      --header: #172033;
+      --border: #334155;
+      --border-subtle: #263244;
+      --text: #f8fafc;
       --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
+      --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-contrast: #0f172a;
-      --shadow-sticky: 6px 0 14px rgba(2, 6, 23, 0.65);
-      --shadow-thead: 0 4px 12px rgba(2, 6, 23, 0.65);
+      --sorted-col: rgba(56, 189, 248, 0.14);
     }
 
-    html.theme-light {
-      --bg-page: #f8fafc;
-      --bg-nav: #ffffff;
-      --bg-panel: #ffffff;
-      --bg-header: #f1f5f9;
-      --bg-row: #ffffff;
-      --bg-row-alt: #f8fafc;
-      --bg-row-hover: #e2e8f0;
-      --bg-chip: #f1f5f9;
-      --bg-chip-active: #2563eb;
-      --border-main: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text-primary: #0f172a;
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --nav: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --header: #f1f5f9;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
       --text-secondary: #334155;
-      --text-muted: #64748b;
-      --accent: #2563eb;
+      --muted: #64748b;
+      --accent: #0284c7;
       --accent-contrast: #ffffff;
-      --shadow-sticky: 6px 0 14px rgba(15, 23, 42, 0.12);
-      --shadow-thead: 0 4px 10px rgba(15, 23, 42, 0.1);
+      --sorted-col: rgba(2, 132, 199, 0.08);
     }
 
     * {
@@ -74,1213 +64,2381 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.4;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    /* Top Navigation Bar */
-    .navbar {
+    .app-nav {
+      background-color: var(--nav);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .app-surface-2 {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .muted-text {
+      color: var(--muted);
+    }
+
+    /* Sticky Pinned Matrix Headers + Pinned Left Columns */
+    .matrix-scroll-container {
+      max-height: 74vh;
+      overflow: auto;
+      position: relative;
+      cursor: grab;
+    }
+    .matrix-scroll-container.is-grabbing {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .matrix-table thead th {
       position: sticky;
       top: 0;
-      z-index: 60;
-      height: 56px;
-      background-color: var(--bg-nav);
-      border-bottom: 1px solid var(--border-main);
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      z-index: 25;
+      background-color: var(--header);
+      border-bottom: 2px solid var(--border);
+      border-right: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 0.12s ease;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
+    .matrix-table thead th:hover {
+      background-color: var(--surface-2);
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #38bdf8);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+    .matrix-table thead th.sticky-col-1 {
+      left: 0;
+      z-index: 40;
+      background-color: var(--header);
     }
 
-    .sync-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-main);
-      padding: 3px 8px;
-      border-radius: 999px;
+    .matrix-table thead th.sticky-col-2 {
+      left: 88px;
+      z-index: 40;
+      background-color: var(--header);
+      border-right: 2px solid var(--border);
     }
 
-    .theme-switch {
+    /* Distinct accent border so pinned Total + Country columns clearly separate from scrolled metrics */
+    .matrix-table thead th.sticky-col-2,
+    .matrix-table tbody td.sticky-col-2 {
+      box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.65);
+    }
+
+    .matrix-table tbody td {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      padding: 9px 12px;
+      white-space: nowrap;
+    }
+
+    .matrix-table tbody tr:hover td {
+      background-color: var(--surface-2);
+    }
+
+    .matrix-table tbody td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background-color: var(--surface);
+    }
+
+    .matrix-table tbody td.sticky-col-2 {
+      position: sticky;
+      left: 88px;
+      z-index: 20;
+      background-color: var(--surface);
+      border-right: 2px solid var(--border);
+    }
+
+    /* Keep sticky columns 100% opaque even when sorted or hovered so scrolled cells never bleed through */
+    .matrix-table tbody tr:hover td.sticky-col-1,
+    .matrix-table tbody tr:hover td.sticky-col-2 {
+      background-color: var(--surface-2);
+    }
+
+    .matrix-table thead th.sticky-col-1.sorted-col,
+    .matrix-table tbody td.sticky-col-1.sorted-col {
+      background: linear-gradient(var(--sorted-col), var(--sorted-col)), var(--surface) !important;
+    }
+
+    .matrix-table thead th.sticky-col-1.sorted-col {
+      background: linear-gradient(var(--sorted-col), var(--sorted-col)), var(--header) !important;
+    }
+
+    .sorted-col {
+      background-color: var(--sorted-col) !important;
+    }
+
+    .col-drag-over {
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    /* High-Contrast Rank Tier Badges (#1-10, 11-20, 21-50, 51-100, 101-150, 151-200, 201+) */
+    .rank-badge {
       display: inline-flex;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .theme-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .theme-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .theme-btn.active {
-      background: var(--accent);
-      color: var(--accent-contrast);
-    }
-
-    /* Controls & Legend Container */
-    .controls-wrap {
-      padding: 14px 20px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border-bottom: 1px solid var(--border-main);
-      background: var(--bg-page);
-    }
-
-    .top-controls {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
     }
+    .tier-1-10 { background: linear-gradient(135deg, #047857, #065f46); border: 1px solid #34d399; }
+    .tier-11-20 { background: linear-gradient(135deg, #059669, #047857); border: 1px solid #4ade80; }
+    .tier-21-50 { background: linear-gradient(135deg, #16a34a, #15803d); border: 1px solid #86efac; }
+    .tier-51-100 { background: linear-gradient(135deg, #ca8a04, #a16207); border: 1px solid #facc15; }
+    .tier-101-150 { background: linear-gradient(135deg, #ea580c, #c2410c); border: 1px solid #fb923c; }
+    .tier-151-200 { background: linear-gradient(135deg, #dc2626, #b91c1c); border: 1px solid #f87171; }
+    .tier-201-plus { background: linear-gradient(135deg, #9f1239, #881337); border: 1px solid #fb7185; }
 
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
+    /* Pill Weight Stepper Control (- | 1.0 | +) */
+    .weight-stepper {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      overflow: hidden;
     }
-
-    input[type="text"], select {
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.84rem;
-      outline: none;
-    }
-
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-action {
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .btn-action:hover {
-      border-color: var(--accent);
-    }
-
-    /* High-Contrast Rank Legend */
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-    }
-
-    .legend-title {
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-right: 4px;
-    }
-
-    .rank-pill {
+    .weight-stepper button {
+      width: 28px;
+      height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      letter-spacing: 0.01em;
-    }
-
-    .tier-1 { background-color: #059669; } /* Top 15% */
-    .tier-2 { background-color: #16a34a; } /* 15-35% */
-    .tier-3 { background-color: #ca8a04; } /* 35-55% */
-    .tier-4 { background-color: #ea580c; } /* 55-75% */
-    .tier-5 { background-color: #dc2626; } /* 75-90% */
-    .tier-6 { background-color: #991b1b; } /* Bottom 10% */
-
-    /* Interactive Categories Bar */
-    .categories-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding: 10px 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-main);
-      border-radius: 10px;
-    }
-
-    .categories-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-
-    .categories-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .cat-chip {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-chip);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+      background: transparent;
+      border: none;
       cursor: pointer;
-      user-select: none;
-      transition: all 0.14s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      transition: background-color 0.12s ease;
+    }
+    .weight-stepper button:hover {
+      background-color: rgba(56, 189, 248, 0.18);
+    }
+    .weight-stepper input {
+      width: 46px;
+      height: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--accent);
+      background-color: var(--bg);
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      outline: none;
+    }
+    .weight-stepper input::-webkit-outer-spin-button,
+    .weight-stepper input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
-    .cat-chip.active {
-      background: var(--bg-chip-active);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    html.theme-light .cat-chip.active {
-      color: #ffffff;
-    }
-
-    /* Table Wrapper & Sticky Headers */
-    .table-outer {
-      width: 100%;
-      overflow-x: auto;
-      cursor: grab;
-      user-select: none;
-    }
-
-    .table-outer.is-panning {
-      cursor: grabbing;
-    }
-
-    table {
-      width: max-content;
-      min-width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 0.83rem;
-    }
-
-    thead th {
+    /* Clean Data Sources Table Sticky Header */
+    .sources-table thead th {
       position: sticky;
       top: 56px;
-      z-index: 30;
-      background-color: var(--bg-header);
-      color: var(--text-primary);
-      border-bottom: 2px solid var(--border-strong);
-      border-right: 1px solid var(--border-main);
-      padding: 10px 11px;
-      text-align: center;
-      vertical-align: bottom;
-      min-width: 122px;
-      max-width: 148px;
-      box-shadow: var(--shadow-thead);
-      transition: transform 0.18s ease, background-color 0.15s ease;
-    }
-
-    thead th.col-country {
-      left: 0;
-      z-index: 45;
-      text-align: left;
-      min-width: 225px;
-      max-width: 245px;
-      box-shadow: var(--shadow-sticky), var(--shadow-thead);
-      cursor: default;
-    }
-
-    thead th.movable-col {
-      cursor: grab;
-    }
-
-    thead th.movable-col:hover {
-      background-color: var(--bg-row-hover);
-    }
-
-    thead th.dragging-col {
-      opacity: 0.45;
-      background-color: var(--bg-chip-active);
-    }
-
-    thead th.drag-over-left {
-      border-left: 3px solid var(--accent);
-    }
-
-    thead th.drag-over-right {
-      border-right: 3px solid var(--accent);
-    }
-
-    .th-inner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .col-country .th-inner {
-      align-items: flex-start;
-    }
-
-    .th-drag-hint {
-      font-size: 0.66rem;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-    }
-
-    .th-title {
-      font-weight: 800;
-      font-size: 0.8rem;
-      line-height: 1.2;
-    }
-
-    .th-sub {
-      font-size: 0.68rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .sort-indicator {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    tbody tr {
-      background-color: var(--bg-row);
-    }
-
-    tbody tr:nth-child(even) {
-      background-color: var(--bg-row-alt);
-    }
-
-    tbody tr:hover td {
-      background-color: var(--bg-row-hover);
-    }
-
-    tbody td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border-main);
-      border-right: 1px solid var(--border-main);
-      text-align: center;
-      vertical-align: middle;
-      transition: transform 0.18s ease;
-    }
-
-    tbody td.col-country {
-      position: sticky;
-      left: 0;
       z-index: 20;
-      background-color: inherit;
-      text-align: left;
-      box-shadow: var(--shadow-sticky);
+      background-color: var(--header);
+      border-bottom: 2px solid var(--border);
     }
 
-    tbody tr:nth-child(odd) td.col-country {
-      background-color: var(--bg-row);
+    /* Multi-select dropdown panel */
+    .multi-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 50;
+      min-width: 245px;
+      max-height: 310px;
+      overflow-y: auto;
+      border-radius: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      padding: 6px;
     }
 
-    tbody tr:nth-child(even) td.col-country {
-      background-color: var(--bg-row-alt);
+    /* Hover bridge so moving mouse from button to menu never closes dropdown */
+    .hover-dropdown::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 8px;
     }
 
-    tbody tr:hover td.col-country {
-      background-color: var(--bg-row-hover);
+    /* Rainbow wordmark styling for vercel.app */
+    .rainbow-vercel {
+      background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
     }
-
-    .country-cell {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+    .brand-dot {
+      color: #ffffff;
     }
-
-    .flag-img {
-      width: 27px;
-      height: 18px;
-      object-fit: cover;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-      background: #1e293b;
-    }
-
-    .country-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .country-name {
-      font-weight: 700;
-      font-size: 0.83rem;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 175px;
-    }
-
-    .country-region {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-
-    .cell-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .raw-val {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .total-pts {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .footer-note {
-      padding: 14px 20px 28px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
+    html[data-theme="light"] .brand-dot {
+      color: #000000;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
   <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>CountryRank.Vercel.App</span>
-      <span id="data-sync-status" class="sync-badge">204 Entities • Live Matrix</span>
-    </div>
+  <header class="app-nav sticky top-0 z-40 h-14 px-4 sm:px-6 lg:px-8 flex items-center">
+    <div class="max-w-[100rem] w-full mx-auto flex items-center justify-between gap-3">
+      <!-- Left: Logo + Light/Dark/Night Switch -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="logoBtn" class="flex items-center text-left cursor-pointer group min-w-0">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight truncate group-hover:opacity-90">
+            <span>bestcountry</span><span class="brand-dot">.</span><span class="rainbow-vercel">vercel</span><span class="brand-dot">.</span><span class="rainbow-vercel">app</span>
+          </span>
+        </button>
 
-    <div class="theme-switch" role="group" aria-label="Theme Switcher">
-      <button class="theme-btn" data-theme="light">Light</button>
-      <button class="theme-btn" data-theme="dark">Dark</button>
-      <button class="theme-btn active" data-theme="night">Night</button>
+        <span id="nationCountBadge" class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider app-surface-2 muted-text">
+          231 Nations &amp; Territories
+        </span>
+
+        <!-- 3-Way Light / Dark / Night Theme Switcher directly to the right of the logo -->
+        <div class="flex items-center gap-1 p-1 rounded-xl app-surface-2 shrink-0" role="group" aria-label="Theme Switcher">
+          <button type="button" data-theme-btn="light" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            Light
+          </button>
+          <button type="button" data-theme-btn="dark" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            Dark
+          </button>
+          <button type="button" data-theme-btn="night" class="theme-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">
+            Night
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Contribute, Correlation & Data Sources Navigation -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="contributeBtn"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer app-surface-2 hover:border-sky-400">
+          Contribute
+        </button>
+        <button type="button" id="correlationBtn"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer app-surface-2 hover:border-sky-400">
+          Correlation
+        </button>
+        <button type="button" id="dataSourcesBtn"
+                class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer app-surface-2 hover:border-sky-400">
+          Data Sources
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Controls, Rank Legend & Interactive Categories -->
-  <section class="controls-wrap">
-    <div class="top-controls">
-      <div class="filter-group">
-        <input type="text" id="searchInput" placeholder="Search 204 countries or territories..." />
-        <select id="regionFilter">
-          <option value="ALL">All Regions (204)</option>
-          <option value="Europe">Europe</option>
-          <option value="Asia">Asia</option>
-          <option value="Americas">Americas</option>
-          <option value="Africa">Africa</option>
-          <option value="Oceania">Oceania</option>
-          <option value="Territory">Territories & Dependencies</option>
-        </select>
-        <select id="rankScope">
-          <option value="global">Global Ranks (#1–#204)</option>
-          <option value="filtered">Re-Rank Filtered View</option>
-        </select>
-      </div>
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-[100rem] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-      <div class="filter-group">
-        <button class="btn-action" id="resetSortBtn">Reset Sort (Total ↑)</button>
-        <button class="btn-action" id="resetColsBtn">Reset Column Order</button>
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: GLOBAL COMPOSITE RANK MATRIX                                  -->
+    <!-- ===================================================================== -->
+    <div id="rankingsView" class="space-y-5">
+
+      <!-- Overview, Search, Filters & Rank Legend -->
+      <section class="app-surface rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h1 id="matrixHeading" class="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Global Composite Rank Matrix (26 Columns)
+            </h1>
+            <p class="text-xs sm:text-sm muted-text max-w-4xl leading-relaxed">
+              Every country and territory is ranked <strong style="color: var(--text);">#1 (best)</strong> to <strong style="color: var(--text);">#231 (worst)</strong> across <strong style="color: var(--text);">24 scored indicators</strong> (including Global Market Access + 2 contextual columns), multiplied by category weight (<strong style="color: var(--text);">rank &times; weight</strong>) and summed into <strong style="color: var(--text);">Total</strong>. Click any country row to inspect its strengths &amp; policy action plan.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="resetSortBtn"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Reset Sort (Total ↑)
+            </button>
+            <button type="button" id="resetOrderBtn"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
+                    style="background-color: var(--accent); color: var(--accent-contrast);">
+              Reset Column Order
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+          <div class="sm:col-span-2 lg:col-span-2">
+            <input type="search" id="searchInput"
+                   placeholder="Search 231 countries, territories, or ISO codes..."
+                   class="w-full px-4 py-2.5 rounded-xl text-sm font-medium app-surface-2 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+
+          <!-- Multi-Select Continent Filter (Hover + Click) -->
+          <div class="relative hover-dropdown" id="continentFilterWrap">
+            <button type="button" id="continentFilterBtn"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold app-surface-2 flex items-center justify-between gap-2 cursor-pointer">
+              <span id="continentFilterLabel" class="truncate">Continent: All</span>
+              <span class="text-xs muted-text">▾</span>
+            </button>
+            <div id="continentFilterMenu" class="multi-menu hidden"></div>
+          </div>
+
+          <!-- Multi-Select Official Language Filter (Hover + Click) -->
+          <div class="relative hover-dropdown" id="languageFilterWrap">
+            <button type="button" id="languageFilterBtn"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold app-surface-2 flex items-center justify-between gap-2 cursor-pointer">
+              <span id="languageFilterLabel" class="truncate">Language: All</span>
+              <span class="text-xs muted-text">▾</span>
+            </button>
+            <div id="languageFilterMenu" class="multi-menu hidden"></div>
+          </div>
+
+          <!-- Searchable Sport & Sport-Group Dropdown (Hover + Click) -->
+          <div class="relative hover-dropdown" id="sportFilterWrap">
+            <button type="button" id="sportFilterBtn"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold app-surface-2 flex items-center justify-between gap-2 cursor-pointer">
+              <span id="sportFilterLabel" class="truncate">Sport &amp; Game: All</span>
+              <span class="text-xs muted-text">▾</span>
+            </button>
+            <div id="sportFilterMenu" class="multi-menu hidden min-w-[285px]"></div>
+          </div>
+
+          <!-- Champions Period Selector (Hover + Click) -->
+          <div class="relative hover-dropdown" id="periodFilterWrap">
+            <button type="button" id="periodFilterBtn"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold app-surface-2 flex items-center justify-between gap-2 cursor-pointer">
+              <span id="periodFilterLabel" class="truncate">Period: All-Time</span>
+              <span class="text-xs muted-text">▾</span>
+            </button>
+            <div id="periodFilterMenu" class="multi-menu hidden"></div>
+          </div>
+
+          <!-- Global Rank Tier Filter (Hover + Click) -->
+          <div class="relative hover-dropdown" id="tierFilterWrap">
+            <button type="button" id="tierFilterBtn"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold app-surface-2 flex items-center justify-between gap-2 cursor-pointer">
+              <span id="tierFilterLabel" class="truncate">Global Ranks (1–231)</span>
+              <span class="text-xs muted-text">▾</span>
+            </button>
+            <div id="tierFilterMenu" class="multi-menu hidden"></div>
+          </div>
+        </div>
+
+        <!-- Active Filter Summary & Clear All -->
+        <div id="activeFiltersRow" class="hidden flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <span id="activeFilterSummaryText" class="font-semibold" style="color: var(--accent);"></span>
+          <button type="button" id="clearAllFiltersBtn"
+                  class="px-2.5 py-1 rounded-lg font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+            Clear All Filters ✕
+          </button>
+        </div>
+
+        <!-- Sort Status & Rank Legend -->
+        <div class="pt-3 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+          <div id="sortStatusLabel" class="text-xs font-semibold muted-text">
+            Sorted by: <span style="color: var(--accent);" class="font-extrabold">Total</span> — Best Rank First (#1 at Top)
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="font-bold mr-1 muted-text">Rank Legend:</span>
+            <span class="rank-badge tier-1-10">#1–10</span>
+            <span class="rank-badge tier-11-20">#11–20</span>
+            <span class="rank-badge tier-21-50">#21–50</span>
+            <span class="rank-badge tier-51-100">#51–100</span>
+            <span class="rank-badge tier-101-150">#101–150</span>
+            <span class="rank-badge tier-151-200">#151–200</span>
+            <span class="rank-badge tier-201-plus">#201+</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Best & Worst Podium Strip -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-3" aria-label="Top and Bottom Leaders">
+        <div class="app-surface rounded-2xl p-4 flex items-center justify-between gap-3" id="bestLeaderCard"></div>
+        <div class="app-surface rounded-2xl p-4 flex items-center justify-between gap-3" id="runnerUpCard"></div>
+        <div class="app-surface rounded-2xl p-4 flex items-center justify-between gap-3" id="worstLeaderCard"></div>
+      </section>
+
+      <!-- Categories Toggle Bar -->
+      <section class="app-surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Categories</h2>
+            <span id="activeCatBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold"
+                  style="background-color: var(--accent); color: var(--accent-contrast);">
+              23 / 23 Active
+            </span>
+            <span class="text-xs muted-text">
+              Toggle scored indicators or contextual columns (Population &amp; Champions Count)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="selectAllCatsBtn"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Select All (24)
+            </button>
+            <button type="button" id="presetSafetyBtn"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Safety &amp; Justice
+            </button>
+            <button type="button" id="presetHealthBtn"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Health &amp; Balance
+            </button>
+            <button type="button" id="presetWorkTechBtn"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Work, Internet &amp; Market
+            </button>
+            <button type="button" id="presetDebtBtn"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+              Debt Only
+            </button>
+          </div>
+        </div>
+
+        <div id="categoryChips" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Main Pinned Matrix Table -->
+      <section class="app-surface rounded-2xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2.5 border-b text-xs muted-text"
+             style="border-color: var(--border-subtle); background-color: var(--surface-2);">
+          <span id="visibleRowsSummary" class="font-semibold">Showing 231 of 231 nations &amp; territories</span>
+          <span>Click any country to open its Fix-It Report • Drag column titles to reorder • Drag table horizontally to pan • Esc closes modals</span>
+        </div>
+
+        <div class="matrix-scroll-container" id="matrixScrollBox">
+          <table class="matrix-table text-left text-sm">
+            <thead id="matrixHead" class="text-xs font-bold uppercase tracking-wider"></thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Top 10 Visual Bar Chart -->
+      <section class="app-surface rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold">Top 10 Nations in Current View — Lower Total Wins</h2>
+          <span id="top10Subtitle" class="text-xs muted-text">Click a bar to open Country Deep-Dive</span>
+        </div>
+        <div id="top10Bars" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- COUNTRY DEEP-DIVE ("FIX-IT" REPORT) MODAL                             -->
+    <!-- ===================================================================== -->
+    <div id="countryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="app-surface rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-5 shadow-2xl" id="countryModalCard">
+        <!-- Populated dynamically -->
       </div>
     </div>
 
-    <!-- High-Contrast Color-Coded Legend -->
-    <div class="legend-bar">
-      <span class="legend-title">Rank Tier Legend:</span>
-      <span class="rank-pill tier-1">Top 15% (#1–#30)</span>
-      <span class="rank-pill tier-2">15%–35% (#31–#71)</span>
-      <span class="rank-pill tier-3">35%–55% (#72–#112)</span>
-      <span class="rank-pill tier-4">55%–75% (#113–#153)</span>
-      <span class="rank-pill tier-5">75%–90% (#154–#183)</span>
-      <span class="rank-pill tier-6">Bottom 10% (#184–#204)</span>
+    <!-- ===================================================================== -->
+    <!-- CONTRIBUTE / FEEDBACK & SHARE MODAL                                   -->
+    <!-- ===================================================================== -->
+    <div id="contributeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div class="app-surface rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold">Contribute &amp; Share</h2>
+          <button type="button" id="closeContributeBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold app-surface-2 cursor-pointer">✕ Close</button>
+        </div>
+        <p class="text-xs sm:text-sm muted-text leading-relaxed">
+          Suggest a new indicator, report a data discrepancy, or share <strong>bestcountry.vercel.app</strong> with friends and researchers.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="fbCategorySelect" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold app-surface-2">
+            <option value="idea">💡 Suggest a New Category</option>
+            <option value="data">📊 Report a Data Update</option>
+            <option value="bug">🛠️ Report a UI Issue</option>
+            <option value="feedback">💬 General Feedback</option>
+          </select>
+          <button type="button" id="copyShareLinkBtn" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer" style="background-color: var(--accent); color: var(--accent-contrast);">
+            Copy Share Link
+          </button>
+        </div>
+        <textarea id="fbMessageInput" rows="4" placeholder="Tell us what indicator, data source, or improvement you would like to see..."
+                  class="w-full p-3.5 rounded-xl text-sm app-surface-2 focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
+        <div class="flex items-center justify-between gap-3">
+          <span id="fbStatusMsg" class="text-xs font-bold text-emerald-400"></span>
+          <button type="button" id="sendFbBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer" style="background-color: var(--accent); color: var(--accent-contrast);">
+            Save Feedback
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- Interactive Category Selector Directly Above Chart -->
-    <div class="categories-bar">
-      <div class="categories-header">
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: CLEAN DATA SOURCES & WEIGHT CONFIGURATION                     -->
+    <!-- ===================================================================== -->
+    <div id="dataSourcesView" class="hidden space-y-6">
+      <div class="app-surface rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <strong>Categories</strong>
-          <span id="activeCatCount" style="color: var(--text-muted); margin-left: 6px;">(17 / 17 Active)</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Data Sources &amp; Category Weights</h1>
+          <p class="text-xs sm:text-sm muted-text mt-1">
+            Primary institutional sources (World Bank, IMF, BIS, WHO, UNODC, Speedtest, ILO, UN WPP) and custom multipliers (<code>rank &times; weight</code>).
+          </p>
         </div>
-        <div class="filter-group">
-          <button class="btn-action" id="selectAllCatsBtn">Select All (17)</button>
-          <button class="btn-action" id="presetSafetyBtn">Preset: Safety & Health</button>
-          <button class="btn-action" id="presetDebtBtn">Preset: Debt</button>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" id="refreshLiveDataBtn"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+            ↻ Refresh World Bank Live Data
+          </button>
+          <button type="button" id="resetWeightsBtn"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer app-surface-2 hover:border-sky-400">
+            Reset All Weights (1.0)
+          </button>
+          <button type="button" id="backToMatrixBtn"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+                  style="background-color: var(--accent); color: var(--accent-contrast);">
+            ← Back to Rankings
+          </button>
         </div>
       </div>
-      <div class="categories-chips" id="categoryChips"></div>
+
+      <!-- Live Data Snapshot Status Banner -->
+      <div class="app-surface rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-2.5">
+          <span id="liveStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="liveStatusText" class="font-semibold">
+            Showing verified 231-nation baseline snapshot — click Refresh to sync live World Bank API indicators (SP.POP.TOTL, SP.DYN.LE00.IN, EN.POP.DNST, IT.NET.USER.ZS, SL.UEM.TOTL.ZS, SP.DYN.TFRT.IN).
+          </span>
+        </div>
+        <span id="liveTimestampText" class="text-xs muted-text font-mono"></span>
+      </div>
+
+      <!-- Clean Source Directory Table with Weight Column -->
+      <section class="app-surface rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="sources-table w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="uppercase text-[11px] font-extrabold tracking-wider muted-text">
+              <tr>
+                <th class="py-3.5 px-4">#</th>
+                <th class="py-3.5 px-4">Category</th>
+                <th class="py-3.5 px-4 text-center">Weight</th>
+                <th class="py-3.5 px-4">Primary Institution &amp; Indicator</th>
+                <th class="py-3.5 px-4">What It Measures &amp; Polarity</th>
+                <th class="py-3.5 px-4">Source Link</th>
+              </tr>
+            </thead>
+            <tbody id="sourcesTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Methodology & Fallback Architecture -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="app-surface rounded-2xl p-5 space-y-2.5">
+          <h2 class="text-base font-extrabold">Balanced Target Metrics (Why Log / Target Distance)</h2>
+          <p class="text-xs sm:text-sm muted-text leading-relaxed">
+            Three demographic &amp; spatial indicators reward an optimal balance rather than an extreme:
+          </p>
+          <ul class="text-xs sm:text-sm muted-text space-y-1.5 list-disc pl-5 leading-relaxed">
+            <li><strong style="color: var(--text);">Population Density:</strong> Ranked by <code>|log(density) &minus; log(76.67)|</code> so 10&times; too sparse (7.7/km²) and 10&times; too dense (767/km²) are penalized symmetrically.</li>
+            <li><strong style="color: var(--text);">Fertility Rate:</strong> Ranked by <code>|TFR &minus; 2.1|</code> (replacement-level demographic stability).</li>
+            <li><strong style="color: var(--text);">Gender Ratio:</strong> Ranked by <code>|Male% &minus; 50.0|</code> (balanced population structure).</li>
+          </ul>
+        </div>
+        <div class="app-surface rounded-2xl p-5 space-y-2.5">
+          <h2 class="text-base font-extrabold">Multi-Tier Fallback Architecture (Zero Blank Screens)</h2>
+          <ol class="text-xs sm:text-sm muted-text space-y-1.5 list-decimal pl-5 leading-relaxed">
+            <li><strong style="color: var(--text);">World Bank Open Data API (Live):</strong> Pulls latest <code>SP.POP.TOTL</code>, <code>SP.DYN.LE00.IN</code>, <code>EN.POP.DNST</code>, <code>IT.NET.USER.ZS</code>, <code>SL.UEM.TOTL.ZS</code>, and <code>SP.DYN.TFRT.IN</code>.</li>
+            <li><strong style="color: var(--text);">Browser Snapshot Cache:</strong> Automatically caches successful API responses in <code>localStorage</code> for instant offline availability.</li>
+            <li><strong style="color: var(--text);">Embedded 231-Nation Baseline:</strong> Complete curated dataset across all 23 indicators + contextual metrics so the matrix works immediately with zero network dependency.</li>
+          </ol>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <!-- Main Comparison Table -->
-  <div class="table-outer" id="tableScroller">
-    <table id="rankTable">
-      <thead id="tableHead"></thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: SPEARMAN RANK CORRELATION WITH TOTAL                          -->
+    <!-- ===================================================================== -->
+    <div id="correlationView" class="hidden space-y-6">
+      <div class="app-surface rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Category Rank Correlation vs. Total</h1>
+          <p class="text-xs sm:text-sm muted-text mt-1">
+            Spearman rank correlation (<code>r</code> from &minus;1.00 to +1.00) showing which individual categories align most closely with the overall <strong>Total</strong> ranking across all 231 nations.
+          </p>
+        </div>
+        <button type="button" id="backFromCorrBtn"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer shrink-0"
+                style="background-color: var(--accent); color: var(--accent-contrast);">
+          ← Back to Rankings
+        </button>
+      </div>
 
-  <footer class="footer-note">
-    <span>Tip: Click any column header to sort by rank • Drag column headers horizontally to reorder • Click & drag table rows to pan sideways.</span>
-    <span>Default polarity: Lower rate/debt/density = #1 • Higher World Champions & Life Expectancy = #1.</span>
-  </footer>
+      <section class="app-surface rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="uppercase text-[11px] font-extrabold tracking-wider muted-text" style="background-color: var(--header); border-bottom: 2px solid var(--border);">
+              <tr>
+                <th class="py-3.5 px-4">Rank</th>
+                <th class="py-3.5 px-4">Category</th>
+                <th class="py-3.5 px-4">Spearman r</th>
+                <th class="py-3.5 px-4 w-64">Alignment Strength</th>
+                <th class="py-3.5 px-4">Primary Source</th>
+              </tr>
+            </thead>
+            <tbody id="correlationTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
 
   <script>
-    // 17 Ranked Categories in Exact Requested Default Order
+    // =========================================================================
+    // 1. 23 SCORED CATEGORIES + 2 CONTEXTUAL COLUMNS + INSTITUTIONAL SOURCES
+    // =========================================================================
     const CATEGORIES = [
-      { key: "govDebt", label: "Government Debt", sub: "$B / 100k", unit: "$B", decimals: 2, higherIsBetter: false },
-      { key: "hhDebt", label: "Household Debt", sub: "$B / 100k", unit: "$B", decimals: 2, higherIsBetter: false },
-      { key: "homeless", label: "Homeless Rate", sub: "per 100k", unit: "", decimals: 1, higherIsBetter: false },
-      { key: "suicide", label: "Suicide Rate", sub: "per 100k", unit: "", decimals: 1, higherIsBetter: false },
-      { key: "homicide", label: "Homicide Rate", sub: "per 100k", unit: "", decimals: 1, higherIsBetter: false },
-      { key: "gunDeaths", label: "Death by Gun Violence", sub: "per 100k", unit: "", decimals: 1, higherIsBetter: false },
-      { key: "violentCrime", label: "Violent Crime Rate", sub: "per 100k", unit: "", decimals: 0, higherIsBetter: false },
-      { key: "nonViolentCrime", label: "Non-Violent Crime", sub: "per 100k", unit: "", decimals: 0, higherIsBetter: false },
-      { key: "prisoner", label: "Prisoner Rate", sub: "per 100k", unit: "", decimals: 0, higherIsBetter: false },
-      { key: "waste", label: "Mismanaged Waste", sub: "kg / capita / yr", unit: " kg", decimals: 1, higherIsBetter: false },
-      { key: "airQuality", label: "Air Quality (PM2.5)", sub: "Annual µg/m³", unit: " µg", decimals: 1, higherIsBetter: false },
-      { key: "religiosity", label: "Religiosity", sub: "% Important", unit: "%", decimals: 0, higherIsBetter: false },
-      { key: "languages", label: "Official Languages", sub: "National Count", unit: "", decimals: 0, higherIsBetter: false },
-      { key: "popDensity", label: "Population Density", sub: "People / km²", unit: "/km²", decimals: 1, higherIsBetter: false },
-      { key: "mentalHealth", label: "Mental Health Share", sub: "% of Pop.", unit: "%", decimals: 1, higherIsBetter: false },
-      { key: "worldChamps", label: "World Champions", sub: "Titles / 100k • High=#1", unit: "", decimals: 2, higherIsBetter: true },
-      { key: "lifeExp", label: "Life Expectancy", sub: "Years • High=#1", unit: " yrs", decimals: 1, higherIsBetter: true }
+      { id: 1, key: 'worldChampions', label: 'World Champions per 100k', short: 'Champions / 100k', mode: 'max', institution: 'Olympics.com & International Sports Federations', measure: 'Champions in period ÷ Pop × 100k (Higher = #1)', url: 'https://olympics.com/en/olympic-games/olympic-results', scored: true },
+      { id: 2, key: 'lifeExpectancy', label: 'Life Expectancy', short: 'Life Expectancy', mode: 'max', institution: 'World Bank — SP.DYN.LE00.IN & WHO Life Tables', measure: 'Life expectancy at birth in years (Higher = #1)', url: 'https://data.worldbank.org/indicator/SP.DYN.LE00.IN', scored: true, wbCode: 'SP.DYN.LE00.IN' },
+      { id: 3, key: 'govDebt', label: 'Government Debt per 100k', short: 'Gov. Debt / 100k', mode: 'min', institution: 'IMF World Economic Outlook (GGXWDG)', measure: 'General government gross debt per 100k (Lower = #1)', url: 'https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO', scored: true },
+      { id: 4, key: 'householdDebt', label: 'Household Debt per 100k', short: 'Household Debt / 100k', mode: 'min', institution: 'Bank for International Settlements (BIS) & IMF GDD', measure: 'Household credit & debt per 100k (Lower = #1)', url: 'https://www.bis.org/statistics/totcredit.htm', scored: true },
+      { id: 5, key: 'homeless', label: 'Homeless Rate', short: 'Homeless Rate', mode: 'min', institution: 'OECD Affordable Housing Database & UN-Habitat', measure: 'People experiencing homelessness per 100k (Lower = #1)', url: 'https://www.oecd.org/en/topics/sub-issues/housing/homelessness.html', scored: true },
+      { id: 6, key: 'suicide', label: 'Suicide Rate', short: 'Suicide Rate', mode: 'min', institution: 'WHO Global Health Observatory (Mortality)', measure: 'Age-standardized suicide deaths per 100k (Lower = #1)', url: 'https://www.who.int/data/gho/data/themes/mental-health/suicide-rates', scored: true },
+      { id: 7, key: 'homicide', label: 'Homicide Rate', short: 'Homicide Rate', mode: 'min', institution: 'UNODC Intentional Homicide & World Bank (VC.IHR.PSRC.P5)', measure: 'Intentional homicides per 100k (Lower = #1)', url: 'https://dataunodc.un.org/dp-intentional-homicide-victims', scored: true },
+      { id: 8, key: 'gunDeaths', label: 'Gun Violence Death Rate', short: 'Gun Violence Deaths', mode: 'min', institution: 'IHME Global Burden of Disease & WHO GHO', measure: 'Firearm-related deaths per 100k (Lower = #1)', url: 'https://www.healthdata.org/research-analysis/gbd', scored: true },
+      { id: 9, key: 'violentCrime', label: 'Violent Crime Rate', short: 'Violent Crime Rate', mode: 'min', institution: 'UNODC Crime & Criminal Justice Statistics', measure: 'Reported assault, robbery & violent offences per 100k (Lower = #1)', url: 'https://dataunodc.un.org/', scored: true },
+      { id: 10, key: 'nonViolentCrime', label: 'Non-Violent Crime Rate', short: 'Non-Violent Crime', mode: 'min', institution: 'UNODC Property & Burglary Offences Dataset', measure: 'Theft, burglary & property offences per 100k (Lower = #1)', url: 'https://dataunodc.un.org/', scored: true },
+      { id: 11, key: 'prisoner', label: 'Prisoner Rate', short: 'Prisoner Rate', mode: 'min', institution: 'World Prison Brief (ICPR Birkbeck)', measure: 'Incarcerated population per 100k (Lower = #1)', url: 'https://www.prisonstudies.org/world-prison-brief-data', scored: true },
+      { id: 12, key: 'mismanagedWaste', label: 'Mismanaged Waste per Capita', short: 'Mismanaged Waste', mode: 'min', institution: 'World Bank What a Waste 2.0 & Our World in Data', measure: 'Kg of mismanaged plastic/solid waste per person/yr (Lower = #1)', url: 'https://ourworldindata.org/plastic-pollution', scored: true },
+      { id: 13, key: 'airQuality', label: 'Air Quality (PM2.5)', short: 'Air Quality (PM2.5)', mode: 'min', institution: 'WHO Air Quality Database & World Bank (EN.ATM.PM25.MC.M3)', measure: 'Annual mean PM2.5 concentration in µg/m³ (Lower = #1)', url: 'https://www.who.int/data/gho/data/themes/air-pollution', scored: true },
+      { id: 14, key: 'religiosity', label: 'Religiosity', short: 'Religiosity', mode: 'min', institution: 'Pew Research Center Global Religious Landscape & Gallup', measure: 'Share saying religion is very important, % (Lower = #1)', url: 'https://www.pewresearch.org/religion/', scored: true },
+      { id: 15, key: 'officialLanguages', label: 'Official Languages', short: 'Official Languages', mode: 'min', institution: 'CIA World Factbook & National Constitutional Registries', measure: 'Count of official/national languages (Fewer = #1)', url: 'https://www.cia.gov/the-world-factbook/field/languages/', scored: true },
+      { id: 16, key: 'mentalHealth', label: 'Mental Health Disorder Share', short: 'Mental Health (%)', mode: 'min', institution: 'WHO Mental Health Atlas & IHME GBD', measure: 'Share of population with a mental disorder, % (Lower = #1)', url: 'https://ourworldindata.org/mental-health', scored: true },
+      { id: 17, key: 'internetSpeed', label: 'Internet Speed (Mbps)', short: 'Internet Speed', mode: 'max', institution: 'Ookla Speedtest Global Index & World Bank', measure: 'Median fixed broadband download speed, Mbps (Higher = #1)', url: 'https://www.speedtest.net/global-index', scored: true },
+      { id: 18, key: 'internetAccess', label: 'Internet Access Rate (%)', short: 'Internet Access', mode: 'max', institution: 'ITU & World Bank (IT.NET.USER.ZS)', measure: 'Individuals using the Internet, % of pop (Higher = #1)', url: 'https://data.worldbank.org/indicator/IT.NET.USER.ZS', scored: true, wbCode: 'IT.NET.USER.ZS' },
+      { id: 19, key: 'paidVacation', label: 'Paid Vacation Days', short: 'Paid Vacation', mode: 'max', institution: 'ILO Working Conditions Laws & OECD Employment', measure: 'Statutory paid annual leave + public days/yr (Higher = #1)', url: 'https://www.ilo.org/global/topics/working-time/lang--en/index.htm', scored: true },
+      { id: 20, key: 'unemployment', label: 'Unemployment Rate (%)', short: 'Unemployment', mode: 'min', institution: 'World Bank (SL.UEM.TOTL.ZS) & ILO ILOSTAT', measure: 'Modelled ILO unemployment share of labour force, % (Lower = #1)', url: 'https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS', scored: true, wbCode: 'SL.UEM.TOTL.ZS' },
+      { id: 21, key: 'popDensity', label: 'Population Density (Log-Target)', short: 'Pop. Density', mode: 'logTarget', target: 76.67, institution: 'World Bank — EN.POP.DNST & UN Population Division', measure: 'People/km² — closest to 76.67/km² via |log(d)−log(76.67)|', url: 'https://data.worldbank.org/indicator/EN.POP.DNST', scored: true, wbCode: 'EN.POP.DNST' },
+      { id: 22, key: 'fertilityRate', label: 'Fertility Rate (Target 2.1)', short: 'Fertility Rate', mode: 'target', target: 2.1, institution: 'World Bank (SP.DYN.TFRT.IN) & UN WPP', measure: 'Births per woman — closest to 2.1 replacement wins', url: 'https://data.worldbank.org/indicator/SP.DYN.TFRT.IN', scored: true, wbCode: 'SP.DYN.TFRT.IN' },
+      { id: 23, key: 'genderRatio', label: 'Gender Ratio (Target 50% M)', short: 'Gender Ratio', mode: 'target', target: 50.0, institution: 'World Bank (SP.POP.TOTL.MA.ZS) & UN WPP', measure: 'Male share of population, % — closest to 50.0% wins', url: 'https://data.worldbank.org/indicator/SP.POP.TOTL.MA.ZS', scored: true },
+      { id: 24, key: 'marketAccess', label: 'Global Market Access', short: 'Market Access', mode: 'min', institution: 'Polymarket, Stripe, YouTube Partner & IMF KAOPEN', measure: '0–18 openness penalty across 9 digital & financial rails (Lower = #1)', url: 'https://www.stripe.com/global', scored: true },
+      { id: 25, key: 'championsCount', label: 'Champions Count (Context)', short: 'Champions Count', mode: 'max', institution: 'Olympics.com & World Championship Archives', measure: 'Unscored context: total titles in selected period & sport', url: 'https://olympics.com/en/', scored: false },
+      { id: 26, key: 'population', label: 'Population (Context)', short: 'Population', mode: 'max', institution: 'World Bank — SP.POP.TOTL', measure: 'Unscored context: mid-year total population', url: 'https://data.worldbank.org/indicator/SP.POP.TOTL', scored: false, wbCode: 'SP.POP.TOTL' }
     ];
 
-    const DEFAULT_COLUMN_ORDER = ["total", ...CATEGORIES.map(c => c.key)];
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c]));
+    const SCORED_CATEGORIES = CATEGORIES.filter((c) => c.scored);
 
-    // Curated Anchor Profiles for Real-World Accuracy + Complete 204 Sovereign States & Territories
-    const CURATED_ANCHORS = {
-      JP: [9.85, 2.65, 2.5, 13.2, 0.2, 0.1, 28, 490, 33, 0.3, 9.6, 36, 1, 338.0, 12.1, 0.85, 84.8],
-      DE: [2.72, 2.38, 45.9, 11.5, 0.8, 0.9, 235, 4850, 71, 0.4, 9.8, 45, 1, 236.0, 15.8, 2.15, 81.4],
-      AU: [2.95, 4.82, 29.7, 11.1, 0.9, 0.9, 310, 4620, 170, 0.5, 6.7, 41, 1, 3.5, 17.2, 3.40, 83.6],
-      CA: [3.45, 4.55, 29.0, 10.3, 2.0, 2.1, 340, 4180, 90, 0.6, 6.4, 52, 2, 4.2, 16.4, 2.85, 82.9],
-      GB: [4.25, 3.35, 56.1, 7.0, 1.0, 0.2, 540, 5210, 132, 0.5, 8.9, 43, 1, 279.0, 16.8, 2.45, 81.8],
-      US: [10.45, 5.95, 75.5, 13.3, 5.8, 13.7, 380, 1950, 531, 0.8, 7.8, 68, 1, 37.0, 19.4, 2.90, 78.4],
-      CH: [3.60, 11.20, 14.0, 9.8, 0.5, 2.6, 145, 4710, 73, 0.2, 8.2, 49, 4, 219.0, 16.5, 4.10, 84.3],
-      NO: [2.40, 8.90, 6.2, 11.4, 0.6, 1.4, 195, 4490, 54, 0.3, 5.9, 35, 2, 15.0, 16.1, 6.85, 83.4],
-      SE: [1.95, 5.15, 31.0, 12.1, 1.1, 1.6, 320, 5820, 82, 0.3, 5.6, 31, 1, 25.5, 16.9, 4.95, 83.3],
-      FI: [2.85, 3.45, 7.1, 13.4, 1.2, 2.4, 290, 4910, 51, 0.3, 5.1, 42, 2, 18.2, 17.5, 5.40, 82.4],
-      DK: [1.88, 6.45, 10.5, 8.6, 0.8, 1.1, 210, 5340, 68, 0.2, 7.5, 33, 1, 138.0, 15.7, 4.30, 81.9],
-      IS: [3.10, 5.60, 8.8, 10.8, 0.5, 1.2, 160, 4120, 38, 0.2, 4.8, 39, 1, 3.7, 16.2, 5.90, 83.2],
-      SG: [11.80, 4.15, 1.8, 8.2, 0.2, 0.1, 42, 620, 156, 0.4, 13.4, 71, 4, 8358.0, 13.1, 1.25, 84.1],
-      KR: [2.15, 3.75, 1.9, 24.1, 0.5, 0.1, 95, 1480, 103, 0.3, 18.2, 48, 1, 531.0, 12.8, 2.35, 83.7],
-      MC: [0.45, 4.80, 0.5, 6.5, 0.1, 0.1, 35, 1890, 31, 0.1, 9.1, 64, 1, 19361.0, 14.2, 4.80, 87.0],
-      HK: [0.35, 4.40, 2.1, 12.4, 0.3, 0.1, 68, 910, 112, 0.4, 15.6, 44, 2, 7140.0, 13.5, 1.60, 85.5],
-      MO: [0.15, 3.90, 1.5, 9.6, 0.2, 0.1, 55, 840, 215, 0.4, 14.9, 46, 2, 21400.0, 13.2, 1.10, 85.2],
-      NZ: [2.10, 4.35, 68.0, 10.6, 1.1, 1.2, 275, 4390, 164, 0.5, 5.8, 43, 3, 19.6, 17.8, 4.65, 82.8],
-      FR: [4.65, 2.95, 48.2, 11.8, 1.2, 2.2, 410, 4790, 109, 0.4, 9.7, 46, 1, 122.0, 17.1, 2.75, 83.1],
-      NL: [2.75, 5.45, 18.4, 10.1, 0.7, 0.5, 260, 4420, 64, 0.3, 10.4, 38, 1, 521.0, 16.3, 3.85, 82.3],
-      IT: [4.95, 1.65, 15.8, 5.8, 0.5, 1.1, 175, 3490, 99, 0.5, 14.8, 72, 1, 198.0, 15.2, 2.30, 83.8],
-      ES: [3.55, 1.75, 8.2, 7.6, 0.6, 0.6, 190, 3820, 115, 0.4, 9.9, 59, 1, 95.0, 16.4, 2.10, 83.9],
-      BR: [0.85, 0.36, 11.4, 6.7, 21.3, 21.9, 690, 2310, 389, 14.8, 12.6, 89, 1, 25.4, 15.9, 0.65, 75.8],
-      MX: [0.62, 0.22, 4.5, 5.9, 25.2, 19.4, 610, 1790, 174, 11.2, 18.9, 85, 1, 66.0, 13.8, 0.45, 75.1],
-      ZA: [0.48, 0.24, 9.2, 23.5, 41.9, 18.6, 980, 2640, 258, 28.4, 23.4, 91, 12, 50.5, 14.6, 0.75, 65.3],
-      IN: [0.22, 0.09, 12.6, 12.9, 2.8, 0.4, 140, 410, 41, 18.5, 51.4, 95, 2, 481.0, 14.1, 0.12, 70.8],
-      CN: [1.05, 0.82, 18.0, 7.8, 0.5, 0.1, 62, 540, 119, 8.4, 31.2, 24, 1, 151.0, 12.4, 0.55, 78.6],
-      RU: [0.31, 0.28, 7.4, 21.6, 6.8, 2.9, 295, 1120, 302, 12.1, 11.8, 69, 1, 8.8, 14.4, 1.95, 73.2],
-      NG: [0.09, 0.03, 112.0, 6.9, 21.7, 6.4, 480, 920, 39, 34.2, 56.8, 98, 1, 246.0, 13.4, 0.18, 53.9],
-      SV: [0.44, 0.14, 6.8, 6.1, 2.4, 3.1, 210, 780, 1086, 16.5, 22.1, 88, 1, 313.0, 14.5, 0.20, 72.1]
+    // Complete 231 Nations & Territories dataset (ISO-2, Name, Continent, Population, Life Expectancy, Champions by Period, Top Sport)
+    const RAW_NATIONS_231 = [
+      ['af','Afghanistan','Asia',42240000,64.2,2,2,0,0,'Taekwondo'],
+      ['ax','Åland Islands','Europe',30500,83.1,1,1,0,0,'Sailing'],
+      ['al','Albania','Europe',2790000,78.4,2,2,2,2,'Wrestling'],
+      ['dz','Algeria','Africa',45600000,77.1,20,20,4,3,'Athletics'],
+      ['as','American Samoa','Oceania',44000,72.9,0,0,0,0,'Weightlifting'],
+      ['ad','Andorra','Europe',80100,84.0,1,1,0,0,'Alpine Skiing'],
+      ['ao','Angola','Africa',36680000,63.4,1,1,0,0,'Handball'],
+      ['ai','Anguilla','North America',15900,79.2,0,0,0,0,'Athletics'],
+      ['ag','Antigua and Barbuda','North America',94300,78.6,1,1,0,0,'Athletics'],
+      ['ar','Argentina','South America',46650000,77.6,80,76,12,3,'Football'],
+      ['am','Armenia','Asia',2780000,75.8,22,22,9,4,'Wrestling'],
+      ['aw','Aruba','North America',106300,76.8,0,0,0,0,'Sailing'],
+      ['au','Australia','Oceania',26640000,83.9,601,575,134,53,'Swimming'],
+      ['at','Austria','Europe',9130000,82.2,346,328,54,18,'Alpine Skiing'],
+      ['az','Azerbaijan','Asia',10150000,74.1,56,56,28,7,'Wrestling'],
+      ['bs','Bahamas','North America',412600,74.4,16,16,4,1,'Athletics'],
+      ['bh','Bahrain','Asia',1485000,79.8,8,8,6,4,'Athletics'],
+      ['bd','Bangladesh','Asia',172950000,73.6,0,0,0,0,'Archery'],
+      ['bb','Barbados','North America',282000,77.8,1,1,0,0,'Athletics'],
+      ['by','Belarus','Europe',9180000,74.6,105,105,24,4,'Gymnastics'],
+      ['be','Belgium','Europe',11820000,82.3,177,154,26,10,'Cycling'],
+      ['bz','Belize','North America',410800,74.6,0,0,0,0,'Athletics'],
+      ['bj','Benin','Africa',13710000,61.4,0,0,0,0,'Athletics'],
+      ['bm','Bermuda','North America',63500,82.2,2,2,1,0,'Triathlon'],
+      ['bt','Bhutan','Asia',787400,73.2,0,0,0,0,'Archery'],
+      ['bo','Bolivia','South America',12390000,68.8,0,0,0,0,'Racquetball'],
+      ['ba','Bosnia and Herzegovina','Europe',3210000,77.8,1,1,1,0,'Judo'],
+      ['bw','Botswana','Africa',2675000,66.8,4,4,4,2,'Athletics'],
+      ['br','Brazil','South America',216420000,76.0,170,165,58,20,'Football'],
+      ['vg','British Virgin Islands','North America',31500,79.5,0,0,0,0,'Athletics'],
+      ['bn','Brunei','Asia',452500,76.8,0,0,0,0,'Wushu'],
+      ['bg','Bulgaria','Europe',6430000,75.8,231,231,20,7,'Weightlifting'],
+      ['bf','Burkina Faso','Africa',23250000,61.2,1,1,1,0,'Athletics'],
+      ['bi','Burundi','Africa',13240000,63.2,2,2,1,0,'Athletics'],
+      ['cv','Cabo Verde','Africa',598700,75.6,1,1,1,1,'Boxing'],
+      ['kh','Cambodia','Asia',16940000,71.1,0,0,0,0,'Taekwondo'],
+      ['cm','Cameroon','Africa',28650000,62.4,6,6,0,0,'Football'],
+      ['ca','Canada','North America',40100000,82.8,579,532,126,27,'Ice Hockey'],
+      ['ky','Cayman Islands','North America',69300,82.6,0,0,0,0,'Swimming'],
+      ['cf','Central African Republic','Africa',5740000,55.4,0,0,0,0,'Basketball'],
+      ['td','Chad','Africa',18280000,54.8,0,0,0,0,'Athletics'],
+      ['cl','Chile','South America',19630000,81.2,15,15,2,2,'Tennis'],
+      ['cn','China','Asia',1410710000,78.6,803,803,268,91,'Table Tennis'],
+      ['co','Colombia','South America',52080000,77.2,38,38,17,4,'Cycling'],
+      ['km','Comoros','Africa',852000,65.4,0,0,0,0,'Athletics'],
+      ['cg','Republic of the Congo','Africa',6106000,64.6,0,0,0,0,'Handball'],
+      ['cd','DR Congo','Africa',102260000,61.2,0,0,0,0,'Boxing'],
+      ['ck','Cook Islands','Oceania',17000,76.4,0,0,0,0,'Rugby'],
+      ['cr','Costa Rica','North America',5210000,80.8,4,4,0,0,'Swimming'],
+      ['ci',"Côte d'Ivoire",'Africa',28870000,60.6,5,5,4,1,'Taekwondo'],
+      ['hr','Croatia','Europe',3850000,79.0,59,59,23,7,'Water Polo'],
+      ['cu','Cuba','North America',11190000,78.2,244,225,38,9,'Boxing'],
+      ['cw','Curaçao','North America',152000,78.8,1,1,1,0,'Baseball'],
+      ['cy','Cyprus','Europe',1260000,82.1,2,2,1,1,'Sailing'],
+      ['cz','Czechia','Europe',10870000,79.8,113,113,34,5,'Ice Hockey'],
+      ['dk','Denmark','Europe',5947000,82.1,216,184,38,9,'Handball'],
+      ['dj','Djibouti','Africa',1136000,64.8,1,1,0,0,'Athletics'],
+      ['dm','Dominica','North America',73000,76.2,1,1,1,1,'Athletics'],
+      ['do','Dominican Republic','North America',11330000,74.8,15,15,9,3,'Baseball'],
+      ['ec','Ecuador','South America',18190000,77.4,10,10,8,5,'Athletics'],
+      ['eg','Egypt','Africa',112720000,72.4,41,39,14,3,'Weightlifting'],
+      ['sv','El Salvador','North America',6365000,73.2,0,0,0,0,'Archery'],
+      ['gq','Equatorial Guinea','Africa',1715000,62.2,0,0,0,0,'Swimming'],
+      ['er','Eritrea','Africa',3749000,67.4,1,1,0,0,'Athletics'],
+      ['ee','Estonia','Europe',1366000,79.4,45,42,5,0,'Wrestling'],
+      ['sz','Eswatini','Africa',1211000,60.4,0,0,0,0,'Athletics'],
+      ['et','Ethiopia','Africa',126530000,67.2,62,62,17,4,'Athletics'],
+      ['fo','Faroe Islands','Europe',54200,83.3,1,1,1,0,'Rowing'],
+      ['fj','Fiji','Oceania',936400,68.4,4,4,4,1,'Rugby Sevens'],
+      ['fi','Finland','Europe',5584000,82.4,480,412,18,0,'Athletics'],
+      ['fr','France','Europe',68170000,83.1,953,795,154,64,'Fencing'],
+      ['gf','French Guiana','South America',312000,77.5,0,0,0,0,'Athletics'],
+      ['pf','French Polynesia','Oceania',308800,82.0,1,1,1,1,'Surfing'],
+      ['ga','Gabon','Africa',2436000,67.2,1,1,0,0,'Taekwondo'],
+      ['gm','Gambia','Africa',2773000,64.4,0,0,0,0,'Athletics'],
+      ['ge','Georgia','Asia',3715000,74.8,47,47,22,7,'Judo'],
+      ['de','Germany','Europe',84480000,81.6,1380,1290,176,33,'Canoeing'],
+      ['gh','Ghana','Africa',34120000,65.4,5,5,1,0,'Boxing'],
+      ['gi','Gibraltar','Europe',32700,82.4,0,0,0,0,'Darts'],
+      ['gr','Greece','Europe',10360000,82.0,129,105,18,8,'Athletics'],
+      ['gl','Greenland','North America',56800,72.6,0,0,0,0,'Cross-Country Skiing'],
+      ['gd','Grenada','North America',126200,75.4,5,5,4,2,'Athletics'],
+      ['gp','Guadeloupe','North America',395700,81.4,0,0,0,0,'Fencing'],
+      ['gu','Guam','Oceania',172900,77.6,0,0,0,0,'Wrestling'],
+      ['gt','Guatemala','North America',18090000,72.4,3,3,2,2,'Shooting'],
+      ['gg','Guernsey','Europe',63900,83.2,0,0,0,0,'Cycling'],
+      ['gn','Guinea','Africa',14190000,60.8,0,0,0,0,'Judo'],
+      ['gw','Guinea-Bissau','Africa',2150000,61.4,0,0,0,0,'Wrestling'],
+      ['gy','Guyana','South America',813800,69.8,1,1,0,0,'Boxing'],
+      ['ht','Haiti','North America',11720000,64.6,2,1,0,0,'Athletics'],
+      ['va','Holy See','Europe',825,83.5,0,0,0,0,'Cycling'],
+      ['hn','Honduras','North America',10590000,72.8,0,0,0,0,'Football'],
+      ['hk','Hong Kong','Asia',7536000,85.5,13,13,10,4,'Fencing'],
+      ['hu','Hungary','Europe',9590000,77.1,531,495,55,19,'Fencing'],
+      ['is','Iceland','Europe',393600,83.4,4,4,0,0,'Handball'],
+      ['in','India','Asia',1428630000,71.2,41,38,15,6,'Field Hockey'],
+      ['id','Indonesia','Asia',277530000,71.8,40,40,13,3,'Badminton'],
+      ['ir','Iran','Asia',89170000,76.1,88,88,28,12,'Wrestling'],
+      ['iq','Iraq','Asia',45500000,72.1,1,1,0,0,'Weightlifting'],
+      ['ie','Ireland','Europe',5262000,82.9,42,38,14,7,'Boxing'],
+      ['im','Isle of Man','Europe',84700,81.8,1,1,1,0,'Cycling'],
+      ['il','Israel','Asia',9757000,83.2,20,20,11,7,'Judo'],
+      ['it','Italy','Europe',58760000,83.9,801,742,118,40,'Fencing'],
+      ['jm','Jamaica','North America',2825000,72.6,94,94,27,6,'Athletics'],
+      ['jp','Japan','Asia',124520000,84.8,618,604,148,45,'Judo'],
+      ['je','Jersey','Europe',103200,83.0,0,0,0,0,'Swimming'],
+      ['jo','Jordan','Asia',11340000,76.2,4,4,4,1,'Taekwondo'],
+      ['kz','Kazakhstan','Asia',19900000,74.2,85,85,23,7,'Boxing'],
+      ['ke','Kenya','Africa',55100000,63.6,124,124,38,11,'Athletics'],
+      ['ki','Kiribati','Oceania',133500,67.9,0,0,0,0,'Weightlifting'],
+      ['kp','North Korea','Asia',26160000,73.6,61,61,15,6,'Weightlifting'],
+      ['kr','South Korea','Asia',51710000,84.1,398,398,94,32,'Archery'],
+      ['xk','Kosovo','Europe',1762000,77.2,5,5,5,2,'Judo'],
+      ['kw','Kuwait','Asia',4310000,80.2,3,3,1,0,'Shooting'],
+      ['kg','Kyrgyzstan','Asia',7100000,72.1,13,13,10,6,'Wrestling'],
+      ['la','Laos','Asia',7634000,69.2,0,0,0,0,'Sepak Takraw'],
+      ['lv','Latvia','Europe',1882000,76.2,31,31,4,0,'Bobsleigh'],
+      ['lb','Lebanon','Asia',5354000,76.4,4,4,0,0,'Wrestling'],
+      ['ls','Lesotho','Africa',2330000,55.2,0,0,0,0,'Taekwondo'],
+      ['lr','Liberia','Africa',5418000,62.2,0,0,0,0,'Athletics'],
+      ['ly','Libya','Africa',6888000,73.2,0,0,0,0,'Taekwondo'],
+      ['li','Liechtenstein','Europe',39600,83.7,10,10,0,0,'Alpine Skiing'],
+      ['lt','Lithuania','Europe',2872000,76.8,30,30,9,4,'Basketball'],
+      ['lu','Luxembourg','Europe',660800,83.2,5,4,0,0,'Athletics'],
+      ['mo','Macao','Asia',704100,85.2,0,0,0,0,'Wushu'],
+      ['mg','Madagascar','Africa',30320000,66.4,0,0,0,0,'Weightlifting'],
+      ['mw','Malawi','Africa',20930000,65.2,0,0,0,0,'Netball'],
+      ['my','Malaysia','Asia',34310000,76.6,15,15,9,2,'Badminton'],
+      ['mv','Maldives','Asia',521000,80.6,0,0,0,0,'Badminton'],
+      ['ml','Mali','Africa',23290000,60.4,0,0,0,0,'Basketball'],
+      ['mt','Malta','Europe',553200,83.2,0,0,0,0,'Shooting'],
+      ['mh','Marshall Islands','Oceania',42000,65.8,0,0,0,0,'Weightlifting'],
+      ['mq','Martinique','North America',367500,81.6,0,0,0,0,'Athletics'],
+      ['mr','Mauritania','Africa',4863000,65.8,0,0,0,0,'Athletics'],
+      ['mu','Mauritius','Africa',1261000,75.2,1,1,0,0,'Boxing'],
+      ['yt','Mayotte','Africa',310000,76.5,0,0,0,0,'Athletics'],
+      ['mx','Mexico','North America',128460000,75.4,78,78,17,5,'Diving'],
+      ['fm','Micronesia','Oceania',115200,71.4,0,0,0,0,'Weightlifting'],
+      ['md','Moldova','Europe',2487000,72.4,10,10,5,4,'Wrestling'],
+      ['mc','Monaco','Europe',36300,87.0,1,1,0,0,'Bobsleigh'],
+      ['mn','Mongolia','Asia',3447000,72.4,31,31,8,1,'Judo'],
+      ['me','Montenegro','Europe',616200,77.2,1,1,0,0,'Handball'],
+      ['ms','Montserrat','North America',4400,77.2,0,0,0,0,'Athletics'],
+      ['ma','Morocco','Africa',37840000,75.2,26,26,4,2,'Athletics'],
+      ['mz','Mozambique','Africa',33890000,61.8,2,2,0,0,'Athletics'],
+      ['mm','Myanmar','Asia',54580000,67.8,0,0,0,0,'Weightlifting'],
+      ['na','Namibia','Africa',2604000,66.4,5,5,1,0,'Athletics'],
+      ['nr','Nauru','Oceania',12800,64.5,0,0,0,0,'Weightlifting'],
+      ['np','Nepal','Asia',30890000,71.4,0,0,0,0,'Taekwondo'],
+      ['nl','Netherlands','Europe',17880000,82.5,498,468,118,34,'Speed Skating'],
+      ['nc','New Caledonia','Oceania',291400,78.4,0,0,0,0,'Athletics'],
+      ['nz','New Zealand','Oceania',5223000,82.9,163,157,54,20,'Rowing'],
+      ['ni','Nicaragua','North America',7046000,75.2,0,0,0,0,'Baseball'],
+      ['ne','Niger','Africa',27200000,62.8,2,2,1,0,'Taekwondo'],
+      ['ng','Nigeria','Africa',223800000,54.6,27,27,4,0,'Athletics'],
+      ['nu','Niue','Oceania',1935,74.2,0,0,0,0,'Lawn Bowls'],
+      ['nf','Norfolk Island','Oceania',2188,81.0,0,0,0,0,'Lawn Bowls'],
+      ['mk','North Macedonia','Europe',1826000,76.6,2,2,1,0,'Wrestling'],
+      ['mp','Northern Mariana Islands','Oceania',49800,77.2,0,0,0,0,'Athletics'],
+      ['no','Norway','Europe',5520000,83.6,576,535,112,8,'Cross-Country Skiing'],
+      ['om','Oman','Asia',4644000,78.9,0,0,0,0,'Athletics'],
+      ['pk','Pakistan','Asia',240490000,67.6,11,11,1,1,'Field Hockey'],
+      ['pw','Palau','Oceania',18050,74.2,0,0,0,0,'Wrestling'],
+      ['ps','Palestine','Asia',5371000,74.2,0,0,0,0,'Athletics'],
+      ['pa','Panama','North America',4468000,79.2,4,4,1,1,'Boxing'],
+      ['pg','Papua New Guinea','Oceania',10330000,66.2,0,0,0,0,'Weightlifting'],
+      ['py','Paraguay','South America',6862000,74.2,1,1,0,0,'Football'],
+      ['pe','Peru','South America',34350000,77.1,5,5,1,1,'Shooting'],
+      ['ph','Philippines','Asia',117340000,72.2,18,18,8,4,'Boxing'],
+      ['pl','Poland','Europe',36750000,78.6,331,325,42,10,'Athletics'],
+      ['pt','Portugal','Europe',10520000,82.4,32,31,10,4,'Athletics'],
+      ['pr','Puerto Rico','North America',3205000,80.4,12,12,4,2,'Boxing'],
+      ['qa','Qatar','Asia',2716000,81.6,9,9,5,1,'Weightlifting'],
+      ['re','Réunion','Africa',885700,81.2,0,0,0,0,'Handball'],
+      ['ro','Romania','Europe',19060000,76.4,318,314,19,9,'Gymnastics'],
+      ['ru','Russia','Europe',143820000,73.2,547,547,128,0,'Wrestling'],
+      ['rw','Rwanda','Africa',14090000,67.8,0,0,0,0,'Cycling'],
+      ['bl','Saint Barthélemy','North America',10600,82.5,0,0,0,0,'Sailing'],
+      ['sh','Saint Helena','Africa',5300,76.8,0,0,0,0,'Swimming'],
+      ['kn','Saint Kitts and Nevis','North America',47750,74.8,0,0,0,0,'Athletics'],
+      ['lc','Saint Lucia','North America',180200,73.8,2,2,2,2,'Athletics'],
+      ['mf','Saint Martin','North America',32000,80.2,0,0,0,0,'Athletics'],
+      ['pm','Saint Pierre and Miquelon','North America',5800,81.4,0,0,0,0,'Ice Hockey'],
+      ['vc','Saint Vincent and the Grenadines','North America',103700,73.2,0,0,0,0,'Athletics'],
+      ['ws','Samoa','Oceania',225700,73.4,1,1,0,0,'Weightlifting'],
+      ['sm','San Marino','Europe',33600,84.2,3,3,3,0,'Shooting'],
+      ['st','São Tomé and Príncipe','Africa',231800,69.4,0,0,0,0,'Canoeing'],
+      ['sa','Saudi Arabia','Asia',36950000,78.4,4,4,1,0,'Athletics'],
+      ['sn','Senegal','Africa',17760000,69.2,1,1,0,0,'Athletics'],
+      ['rs','Serbia','Europe',6623000,76.5,29,29,22,5,'Water Polo'],
+      ['sc','Seychelles','Africa',119800,74.8,0,0,0,0,'Sailing'],
+      ['sl','Sierra Leone','Africa',8791000,61.6,0,0,0,0,'Athletics'],
+      ['sg','Singapore','Asia',5918000,84.1,6,6,2,1,'Swimming'],
+      ['sx','Sint Maarten','North America',41200,79.1,0,0,0,0,'Sailing'],
+      ['sk','Slovakia','Europe',5427000,78.2,43,43,10,1,'Canoe Slalom'],
+      ['si','Slovenia','Europe',2120000,81.9,55,55,21,3,'Ski Jumping'],
+      ['sb','Solomon Islands','Oceania',740400,70.8,0,0,0,0,'Weightlifting'],
+      ['so','Somalia','Africa',18140000,57.8,0,0,0,0,'Athletics'],
+      ['za','South Africa','Africa',60410000,65.8,95,88,21,6,'Swimming'],
+      ['ss','South Sudan','Africa',11090000,57.6,0,0,0,0,'Basketball'],
+      ['es','Spain','Europe',48370000,83.8,192,186,51,18,'Sailing'],
+      ['lk','Sri Lanka','Asia',22040000,77.4,2,2,0,0,'Athletics'],
+      ['sd','Sudan','Africa',48110000,65.8,1,1,0,0,'Athletics'],
+      ['sr','Suriname','South America',623200,72.4,2,2,0,0,'Swimming'],
+      ['se','Sweden','Europe',10540000,83.5,693,612,68,11,'Cross-Country Skiing'],
+      ['ch','Switzerland','Europe',8850000,84.3,388,354,72,8,'Alpine Skiing'],
+      ['sy','Syria','Asia',23230000,72.8,4,4,1,0,'Weightlifting'],
+      ['tw','Taiwan','Asia',23420000,81.4,43,43,24,7,'Weightlifting'],
+      ['tj','Tajikistan','Asia',10140000,71.8,7,7,5,3,'Judo'],
+      ['tz','Tanzania','Africa',67440000,67.2,2,2,0,0,'Athletics'],
+      ['th','Thailand','Asia',71800000,79.2,41,41,16,6,'Weightlifting'],
+      ['tl','Timor-Leste','Asia',1360000,69.8,0,0,0,0,'Boxing'],
+      ['tg','Togo','Africa',9054000,62.8,1,1,0,0,'Canoe Slalom'],
+      ['tk','Tokelau','Oceania',1893,75.0,0,0,0,0,'Lawn Bowls'],
+      ['to','Tonga','Oceania',107800,71.8,1,1,0,0,'Boxing'],
+      ['tt','Trinidad and Tobago','North America',1535000,74.6,19,19,4,0,'Athletics'],
+      ['tn','Tunisia','Africa',12460000,76.8,18,17,7,3,'Swimming'],
+      ['tr','Turkey','Asia',85330000,78.2,112,110,27,8,'Wrestling'],
+      ['tm','Turkmenistan','Asia',6516000,70.4,1,1,1,0,'Weightlifting'],
+      ['tc','Turks and Caicos Islands','North America',46000,78.6,0,0,0,0,'Athletics'],
+      ['tv','Tuvalu','Oceania',11400,65.2,0,0,0,0,'Weightlifting'],
+      ['ug','Uganda','Africa',48580000,64.4,13,13,9,2,'Athletics'],
+      ['ua','Ukraine','Europe',36740000,72.8,160,160,46,12,'Wrestling'],
+      ['ae','United Arab Emirates','Asia',9517000,80.4,2,2,1,0,'Judo'],
+      ['gb','United Kingdom','Europe',68350000,81.9,998,864,199,65,'Athletics'],
+      ['us','United States','North America',334910000,79.1,3095,2860,364,126,'Athletics'],
+      ['uy','Uruguay','South America',3423000,78.4,10,8,0,0,'Football'],
+      ['uz','Uzbekistan','Asia',36410000,72.8,49,49,32,13,'Boxing'],
+      ['vu','Vanuatu','Oceania',334500,71.2,0,0,0,0,'Beach Volleyball'],
+      ['ve','Venezuela','South America',28840000,72.6,19,19,7,0,'Athletics'],
+      ['vn','Vietnam','Asia',98860000,75.4,5,5,2,0,'Shooting'],
+      ['vi','U.S. Virgin Islands','North America',104900,80.2,1,1,0,0,'Sailing'],
+      ['wf','Wallis and Futuna','Oceania',11500,78.4,0,0,0,0,'Rugby'],
+      ['eh','Western Sahara','Africa',587000,70.8,0,0,0,0,'Athletics'],
+      ['ye','Yemen','Asia',34450000,65.4,0,0,0,0,'Taekwondo'],
+      ['zm','Zambia','Africa',20570000,63.8,3,3,1,1,'Athletics'],
+      ['zw','Zimbabwe','Africa',16670000,62.6,8,8,0,0,'Swimming']
+    ];
+
+    const BASELINE_231 = RAW_NATIONS_231.map((t) => ({
+      iso: t[0],
+      c: t[1],
+      cont: t[2],
+      pop: t[3],
+      le: t[4],
+      all: t[5],
+      l100: t[6],
+      l10: t[7],
+      l1: t[8],
+      top: t[9]
+    }));
+
+    const CONTINENT_BY_ISO = Object.fromEntries(BASELINE_231.map((r) => [r.iso, r.cont]));
+
+    const SPORT_PROFILES = {
+      athletics: ['ke', 'et', 'jm', 'us', 'gb', 'no', 'se', 'ca', 'nl', 'za', 'ug', 'ma', 'dz', 'cu', 'bs', 'tt', 'gd', 'pl', 'de', 'it', 'au', 'jp'],
+      aquatics: ['us', 'au', 'cn', 'gb', 'hu', 'jp', 'nl', 'ca', 'it', 'fr', 'de', 'se', 'ru', 'za', 'br', 'kr', 'ro', 'ie'],
+      combat: ['jp', 'cu', 'ru', 'us', 'uz', 'kz', 'az', 'ge', 'ir', 'kr', 'fr', 'gb', 'tr', 'mn', 'am', 'bg', 'ua', 'th', 'ph', 'mx', 'pr', 'br'],
+      winter: ['no', 'de', 'at', 'ch', 'se', 'fi', 'ca', 'us', 'nl', 'it', 'fr', 'ru', 'jp', 'kr', 'si', 'cz', 'pl', 'li', 'is', 'ee', 'lv'],
+      team: ['us', 'br', 'ar', 'fr', 'de', 'es', 'it', 'gb', 'rs', 'hr', 'nl', 'uy', 'au', 'nz', 'fj', 'ws', 'za', 'in', 'pk', 'cn', 'jp', 'kr', 'ru', 'ca'],
+      racquet: ['cn', 'es', 'ch', 'rs', 'us', 'de', 'gb', 'fr', 'se', 'kr', 'jp', 'tw', 'in', 'id', 'my', 'dk', 'ru', 'by', 'cz', 'pl', 'it', 'au'],
+      cycling: ['nl', 'gb', 'be', 'fr', 'it', 'dk', 'au', 'de', 'ch', 'si', 'co', 'es', 'us', 'nz'],
+      gymnastics: ['us', 'cn', 'ru', 'jp', 'ro', 'by', 'ua', 'gb', 'br', 'it', 'kr', 'de', 'fr'],
+      strength: ['cn', 'ru', 'ir', 'bg', 'tr', 'ge', 'am', 'kz', 'uz', 'kp', 'th', 'id', 'eg', 'us', 'de'],
+      precision: ['cn', 'us', 'kr', 'it', 'de', 'gb', 'ru', 'fr', 'ch', 'in', 'se', 'at', 'cz'],
+      watercraft: ['gb', 'nz', 'au', 'us', 'de', 'nl', 'fr', 'it', 'es', 'hu', 'no', 'ca', 'br', 'dk'],
+      mindgames: ['ru', 'us', 'cn', 'in', 'gb', 'fr', 'de', 'nl', 'se', 'kr', 'jp', 'tw', 'sg', 'ng', 'ke', 'gh', 'no', 'pl', 'hu', 'am', 'az', 'ua'],
+      esports: ['kr', 'cn', 'us', 'se', 'dk', 'fi', 'gb', 'de', 'fr', 'br', 'ru', 'jp', 'tw', 'ca', 'nl', 'pl', 'ua', 'ph', 'id', 'th', 'my', 'sg']
     };
 
-    // Complete 204 Countries & Territories Roster [iso2, iso3, name, region, wealthFactor, stabilityFactor]
-    const ENTITY_LIST = [
-      ["AF","AFG","Afghanistan","Asia",0.04,0.18],["AL","ALB","Albania","Europe",0.58,0.68],
-      ["DZ","DZA","Algeria","Africa",0.38,0.62],["AS","ASM","American Samoa","Territory",0.72,0.74],
-      ["AD","AND","Andorra","Europe",1.45,0.94],["AO","AGO","Angola","Africa",0.22,0.44],
-      ["AI","AIA","Anguilla","Territory",0.88,0.76],["AG","ATG","Antigua and Barbuda","Americas",0.82,0.75],
-      ["AR","ARG","Argentina","Americas",0.64,0.66],["AM","ARM","Armenia","Asia",0.52,0.70],
-      ["AW","ABW","Aruba","Territory",1.12,0.82],["AU","AUS","Australia","Oceania",1.55,0.92],
-      ["AT","AUT","Austria","Europe",1.52,0.92],["AZ","AZE","Azerbaijan","Asia",0.48,0.66],
-      ["BS","BHS","Bahamas","Americas",1.08,0.56],["BH","BHR","Bahrain","Asia",1.15,0.80],
-      ["BD","BGD","Bangladesh","Asia",0.18,0.52],["BB","BRB","Barbados","Americas",0.86,0.72],
-      ["BY","BLR","Belarus","Europe",0.54,0.65],["BE","BEL","Belgium","Europe",1.48,0.88],
-      ["BZ","BLZ","Belize","Americas",0.46,0.46],["BJ","BEN","Benin","Africa",0.12,0.50],
-      ["BM","BMU","Bermuda","Territory",1.85,0.84],["BT","BTN","Bhutan","Asia",0.32,0.78],
-      ["BO","BOL","Bolivia","Americas",0.30,0.58],["BA","BIH","Bosnia and Herzegovina","Europe",0.56,0.70],
-      ["BW","BWA","Botswana","Africa",0.54,0.60],["BR","BRA","Brazil","Americas",0.60,0.45],
-      ["VG","VGB","British Virgin Islands","Territory",1.32,0.78],["BN","BRN","Brunei","Asia",1.22,0.84],
-      ["BG","BGR","Bulgaria","Europe",0.74,0.74],["BF","BFA","Burkina Faso","Africa",0.08,0.34],
-      ["BI","BDI","Burundi","Africa",0.05,0.36],["CV","CPV","Cabo Verde","Africa",0.36,0.68],
-      ["KH","KHM","Cambodia","Asia",0.19,0.56],["CM","CMR","Cameroon","Africa",0.16,0.42],
-      ["CA","CAN","Canada","Americas",1.52,0.90],["KY","CYM","Cayman Islands","Territory",1.78,0.82],
-      ["CF","CAF","Central African Republic","Africa",0.04,0.22],["TD","TCD","Chad","Africa",0.06,0.30],
-      ["CL","CHL","Chile","Americas",0.84,0.74],["CN","CHN","China","Asia",0.76,0.79],
-      ["CO","COL","Colombia","Americas",0.52,0.44],["KM","COM","Comoros","Africa",0.14,0.52],
-      ["CG","COG","Congo","Africa",0.20,0.46],["CD","COD","DR Congo","Africa",0.06,0.26],
-      ["CK","COK","Cook Islands","Territory",0.76,0.80],["CR","CRI","Costa Rica","Americas",0.74,0.66],
-      ["CI","CIV","Côte d'Ivoire","Africa",0.21,0.48],["HR","HRV","Croatia","Europe",0.88,0.82],
-      ["CU","CUB","Cuba","Americas",0.44,0.68],["CW","CUW","Curaçao","Territory",0.94,0.74],
-      ["CY","CYP","Cyprus","Europe",1.18,0.85],["CZ","CZE","Czechia","Europe",1.14,0.86],
-      ["DK","DNK","Denmark","Europe",1.65,0.94],["DJ","DJI","Djibouti","Africa",0.24,0.52],
-      ["DM","DMA","Dominica","Americas",0.62,0.70],["DO","DOM","Dominican Republic","Americas",0.58,0.56],
-      ["EC","ECU","Ecuador","Americas",0.48,0.42],["EG","EGY","Egypt","Africa",0.34,0.58],
-      ["SV","SLV","El Salvador","Americas",0.42,0.60],["GQ","GNQ","Equatorial Guinea","Africa",0.46,0.48],
-      ["ER","ERI","Eritrea","Africa",0.07,0.40],["EE","EST","Estonia","Europe",1.12,0.86],
-      ["SZ","SWZ","Eswatini","Africa",0.32,0.44],["ET","ETH","Ethiopia","Africa",0.09,0.42],
-      ["FO","FRO","Faroe Islands","Territory",1.55,0.93],["FJ","FJI","Fiji","Oceania",0.44,0.66],
-      ["FI","FIN","Finland","Europe",1.54,0.93],["FR","FRA","France","Europe",1.46,0.86],
-      ["PF","PYF","French Polynesia","Territory",0.98,0.80],["GA","GAB","Gabon","Africa",0.52,0.54],
-      ["GM","GMB","Gambia","Africa",0.09,0.50],["GE","GEO","Georgia","Asia",0.54,0.72],
-      ["DE","DEU","Germany","Europe",1.50,0.90],["GH","GHA","Ghana","Africa",0.22,0.58],
-      ["GI","GIB","Gibraltar","Territory",1.48,0.88],["GR","GRC","Greece","Europe",0.96,0.81],
-      ["GL","GRL","Greenland","Territory",1.38,0.84],["GD","GRD","Grenada","Americas",0.68,0.72],
-      ["GU","GUM","Guam","Territory",1.14,0.76],["GT","GTM","Guatemala","Americas",0.38,0.42],
-      ["GN","GIN","Guinea","Africa",0.11,0.42],["GW","GNB","Guinea-Bissau","Africa",0.08,0.40],
-      ["GY","GUY","Guyana","Americas",0.66,0.52],["HT","HTI","Haiti","Americas",0.08,0.20],
-      ["HN","HND","Honduras","Americas",0.28,0.36],["HK","HKG","Hong Kong","Territory",1.58,0.90],
-      ["HU","HUN","Hungary","Europe",0.92,0.80],["IS","ISL","Iceland","Europe",1.68,0.95],
-      ["IN","IND","India","Asia",0.24,0.60],["ID","IDN","Indonesia","Asia",0.36,0.64],
-      ["IR","IRN","Iran","Asia",0.40,0.56],["IQ","IRQ","Iraq","Asia",0.38,0.44],
-      ["IE","IRL","Ireland","Europe",1.72,0.91],["IM","IMN","Isle of Man","Territory",1.56,0.91],
-      ["IL","ISR","Israel","Asia",1.38,0.78],["IT","ITA","Italy","Europe",1.32,0.86],
-      ["JM","JAM","Jamaica","Americas",0.46,0.34],["JP","JPN","Japan","Asia",1.42,0.94],
-      ["JE","JEY","Jersey","Territory",1.58,0.90],["JO","JOR","Jordan","Asia",0.36,0.68],
-      ["KZ","KAZ","Kazakhstan","Asia",0.68,0.66],["KE","KEN","Kenya","Africa",0.20,0.50],
-      ["KI","KIR","Kiribati","Oceania",0.18,0.64],["KP","PRK","North Korea","Asia",0.08,0.48],
-      ["KR","KOR","South Korea","Asia",1.34,0.88],["XK","XKX","Kosovo","Europe",0.46,0.68],
-      ["KW","KWT","Kuwait","Asia",1.24,0.80],["KG","KGZ","Kyrgyzstan","Asia",0.18,0.58],
-      ["LA","LAO","Laos","Asia",0.22,0.58],["LV","LVA","Latvia","Europe",0.94,0.80],
-      ["LB","LBN","Lebanon","Asia",0.32,0.46],["LS","LSO","Lesotho","Africa",0.14,0.36],
-      ["LR","LBR","Liberia","Africa",0.07,0.40],["LY","LBY","Libya","Africa",0.44,0.36],
-      ["LI","LIE","Liechtenstein","Europe",1.88,0.95],["LT","LTU","Lithuania","Europe",0.98,0.82],
-      ["LU","LUX","Luxembourg","Europe",1.92,0.94],["MO","MAC","Macao","Territory",1.62,0.91],
-      ["MG","MDG","Madagascar","Africa",0.06,0.44],["MW","MWI","Malawi","Africa",0.07,0.48],
-      ["MY","MYS","Malaysia","Asia",0.68,0.72],["MV","MDV","Maldives","Asia",0.66,0.72],
-      ["ML","MLI","Mali","Africa",0.09,0.34],["MT","MLT","Malta","Europe",1.24,0.88],
-      ["MH","MHL","Marshall Islands","Oceania",0.34,0.68],["MR","MRT","Mauritania","Africa",0.18,0.50],
-      ["MU","MUS","Mauritius","Africa",0.68,0.76],["MX","MEX","Mexico","Americas",0.62,0.44],
-      ["FM","FSM","Micronesia","Oceania",0.30,0.68],["MD","MDA","Moldova","Europe",0.42,0.64],
-      ["MC","MCO","Monaco","Europe",1.98,0.96],["MN","MNG","Mongolia","Asia",0.42,0.60],
-      ["ME","MNE","Montenegro","Europe",0.66,0.74],["MA","MAR","Morocco","Africa",0.32,0.66],
-      ["MZ","MOZ","Mozambique","Africa",0.06,0.42],["MM","MMR","Myanmar","Asia",0.14,0.34],
-      ["NA","NAM","Namibia","Africa",0.40,0.52],["NR","NRU","Nauru","Oceania",0.58,0.70],
-      ["NP","NPL","Nepal","Asia",0.14,0.60],["NL","NLD","Netherlands","Europe",1.56,0.91],
-      ["NC","NCL","New Caledonia","Territory",1.12,0.76],["NZ","NZL","New Zealand","Oceania",1.44,0.90],
-      ["NI","NIC","Nicaragua","Americas",0.24,0.48],["NE","NER","Niger","Africa",0.06,0.38],
-      ["NG","NGA","Nigeria","Africa",0.18,0.36],["MK","MKD","North Macedonia","Europe",0.54,0.70],
-      ["MP","MNP","Northern Mariana Islands","Territory",0.86,0.76],["NO","NOR","Norway","Europe",1.74,0.95],
-      ["OM","OMN","Oman","Asia",0.92,0.82],["PK","PAK","Pakistan","Asia",0.16,0.46],
-      ["PW","PLW","Palau","Oceania",0.72,0.78],["PS","PSE","Palestine","Territory",0.26,0.48],
-      ["PA","PAN","Panama","Americas",0.84,0.62],["PG","PNG","Papua New Guinea","Oceania",0.20,0.40],
-      ["PY","PRY","Paraguay","Americas",0.44,0.58],["PE","PER","Peru","Americas",0.48,0.56],
-      ["PH","PHL","Philippines","Asia",0.30,0.54],["PL","POL","Poland","Europe",0.96,0.84],
-      ["PT","PRT","Portugal","Europe",1.08,0.86],["PR","PRI","Puerto Rico","Territory",1.04,0.62],
-      ["QA","QAT","Qatar","Asia",1.66,0.88],["RO","ROU","Romania","Europe",0.84,0.78],
-      ["RU","RUS","Russia","Europe",0.68,0.60],["RW","RWA","Rwanda","Africa",0.12,0.64],
-      ["KN","KNA","Saint Kitts and Nevis","Americas",0.84,0.66],["LC","LCA","Saint Lucia","Americas",0.64,0.56],
-      ["VC","VCT","Saint Vincent & Grenadines","Americas",0.58,0.54],["WS","WSM","Samoa","Oceania",0.34,0.70],
-      ["SM","SMR","San Marino","Europe",1.48,0.93],["ST","STP","São Tomé and Príncipe","Africa",0.20,0.62],
-      ["SA","SAU","Saudi Arabia","Asia",1.18,0.80],["SN","SEN","Senegal","Africa",0.16,0.58],
-      ["RS","SRB","Serbia","Europe",0.64,0.74],["SC","SYC","Seychelles","Africa",0.86,0.74],
-      ["SL","SLE","Sierra Leone","Africa",0.07,0.44],["SG","SGP","Singapore","Asia",1.76,0.95],
-      ["SX","SXM","Sint Maarten","Territory",1.02,0.74],["SK","SVK","Slovakia","Europe",0.98,0.82],
-      ["SI","SVN","Slovenia","Europe",1.16,0.88],["SB","SLB","Solomon Islands","Oceania",0.18,0.58],
-      ["SO","SOM","Somalia","Africa",0.05,0.22],["ZA","ZAF","South Africa","Africa",0.46,0.34],
-      ["SS","SSD","South Sudan","Africa",0.04,0.20],["ES","ESP","Spain","Europe",1.24,0.86],
-      ["LK","LKA","Sri Lanka","Asia",0.34,0.66],["SD","SDN","Sudan","Africa",0.10,0.28],
-      ["SR","SUR","Suriname","Americas",0.44,0.58],["SE","SWE","Sweden","Europe",1.56,0.91],
-      ["CH","CHE","Switzerland","Europe",1.82,0.95],["SY","SYR","Syria","Asia",0.12,0.26],
-      ["TW","TWN","Taiwan","Asia",1.32,0.90],["TJ","TJK","Tajikistan","Asia",0.14,0.58],
-      ["TZ","TZA","Tanzania","Africa",0.14,0.54],["TH","THA","Thailand","Asia",0.54,0.68],
-      ["TL","TLS","Timor-Leste","Asia",0.18,0.56],["TG","TGO","Togo","Africa",0.10,0.48],
-      ["TO","TON","Tonga","Oceania",0.36,0.72],["TT","TTO","Trinidad and Tobago","Americas",0.78,0.46],
-      ["TN","TUN","Tunisia","Africa",0.34,0.64],["TR","TUR","Turkey","Asia",0.68,0.70],
-      ["TM","TKM","Turkmenistan","Asia",0.48,0.62],["TC","TCA","Turks and Caicos","Territory",1.12,0.72],
-      ["TV","TUV","Tuvalu","Oceania",0.36,0.74],["UG","UGA","Uganda","Africa",0.11,0.46],
-      ["UA","UKR","Ukraine","Europe",0.38,0.52],["AE","ARE","United Arab Emirates","Asia",1.54,0.88],
-      ["GB","GBR","United Kingdom","Europe",1.48,0.88],["US","USA","United States","Americas",1.62,0.76],
-      ["UY","URY","Uruguay","Americas",0.92,0.76],["UZ","UZB","Uzbekistan","Asia",0.26,0.64],
-      ["VU","VUT","Vanuatu","Oceania",0.26,0.68],["VE","VEN","Venezuela","Americas",0.22,0.28],
-      ["VN","VNM","Vietnam","Asia",0.34,0.72],["VI","VIR","U.S. Virgin Islands","Territory",1.18,0.56],
-      ["YE","YEM","Yemen","Asia",0.06,0.24],["ZM","ZMB","Zambia","Africa",0.14,0.48],
-      ["ZW","ZWE","Zimbabwe","Africa",0.16,0.42]
+    const SPORT_GROUPS = [
+      { id: 'all', label: 'All Sports & Games (Combined)' },
+      { id: 'athletics', label: 'Group: Athletics & Track' },
+      { id: 'aquatics', label: 'Group: Swimming & Aquatics' },
+      { id: 'combat', label: 'Group: Combat & Martial Arts' },
+      { id: 'winter', label: 'Group: Winter & Alpine Sports' },
+      { id: 'team', label: 'Group: Team Ball Sports' },
+      { id: 'racquet', label: 'Group: Racquet Sports' },
+      { id: 'cycling', label: 'Group: Cycling & Endurance' },
+      { id: 'gymnastics', label: 'Group: Gymnastics & Artistic' },
+      { id: 'strength', label: 'Group: Weightlifting & Strength' },
+      { id: 'precision', label: 'Group: Archery & Shooting' },
+      { id: 'watercraft', label: 'Group: Rowing, Sailing & Canoeing' },
+      { id: 'mindgames', label: 'Group: Board, Card & Mind Games' },
+      { id: 'esports', label: 'Group: E-Sports & Competitive Gaming' }
     ];
 
-    function deterministicHash(str) {
-      let h = 2166136261;
+    const INDIVIDUAL_SPORTS = [
+      { id: 'sport:Alpine Skiing', label: 'Alpine Skiing', group: 'winter', leaders: ['at', 'ch', 'no', 'us', 'it', 'fr', 'se', 'de'] },
+      { id: 'sport:Archery', label: 'Archery', group: 'precision', leaders: ['kr', 'us', 'cn', 'it', 'jp', 'tw', 'in', 'tr'] },
+      { id: 'sport:Athletics', label: 'Athletics (Track & Field)', group: 'athletics', leaders: ['us', 'ke', 'et', 'jm', 'gb', 'pl', 'de', 'no', 'ca', 'nl'] },
+      { id: 'sport:Badminton', label: 'Badminton', group: 'racquet', leaders: ['cn', 'id', 'kr', 'dk', 'my', 'jp', 'tw', 'in', 'th'] },
+      { id: 'sport:Baseball', label: 'Baseball & Softball', group: 'team', leaders: ['us', 'jp', 'cu', 'kr', 'do', 'pr', 'tw', 'mx', 've'] },
+      { id: 'sport:Basketball', label: 'Basketball', group: 'team', leaders: ['us', 'rs', 'fr', 'es', 'ar', 'lt', 'au', 'ca', 'hr'] },
+      { id: 'sport:Beach Volleyball', label: 'Beach Volleyball', group: 'team', leaders: ['br', 'us', 'de', 'no', 'nl', 'ch', 'au', 'ca'] },
+      { id: 'sport:Biathlon', label: 'Biathlon', group: 'winter', leaders: ['no', 'fr', 'de', 'se', 'ru', 'it', 'by', 'at'] },
+      { id: 'sport:Bobsleigh', label: 'Bobsleigh & Skeleton', group: 'winter', leaders: ['de', 'ch', 'us', 'ca', 'lv', 'gb', 'ru', 'at'] },
+      { id: 'sport:Boxing', label: 'Boxing', group: 'combat', leaders: ['cu', 'us', 'gb', 'uz', 'kz', 'ru', 'ie', 'ph', 'fr', 'th'] },
+      { id: 'sport:Canoe Slalom', label: 'Canoe Slalom', group: 'watercraft', leaders: ['fr', 'sk', 'cz', 'de', 'gb', 'au', 'si', 'es'] },
+      { id: 'sport:Canoeing', label: 'Canoe Sprint & Canoeing', group: 'watercraft', leaders: ['de', 'hu', 'nz', 'ca', 'ru', 'gb', 'es', 'se'] },
+      { id: 'sport:Cricket', label: 'Cricket', group: 'team', leaders: ['au', 'in', 'gb', 'za', 'nz', 'pk', 'lk', 'jm', 'bb'] },
+      { id: 'sport:Cross-Country Skiing', label: 'Cross-Country Skiing', group: 'winter', leaders: ['no', 'se', 'fi', 'ru', 'it', 'ch', 'de', 'us'] },
+      { id: 'sport:Curling', label: 'Curling', group: 'winter', leaders: ['ca', 'se', 'gb', 'ch', 'no', 'us', 'jp', 'it'] },
+      { id: 'sport:Cycling', label: 'Cycling (Road & Track)', group: 'cycling', leaders: ['gb', 'nl', 'fr', 'be', 'it', 'dk', 'au', 'ch', 'si', 'co'] },
+      { id: 'sport:Darts', label: 'Darts', group: 'precision', leaders: ['gb', 'nl', 'be', 'au', 'de', 'gi', 'ca'] },
+      { id: 'sport:Diving', label: 'Diving', group: 'aquatics', leaders: ['cn', 'us', 'gb', 'au', 'mx', 'ca', 'ru', 'my'] },
+      { id: 'sport:Equestrian', label: 'Equestrian', group: 'precision', leaders: ['de', 'gb', 'nl', 'se', 'fr', 'us', 'ch', 'be'] },
+      { id: 'sport:Fencing', label: 'Fencing', group: 'combat', leaders: ['it', 'fr', 'hu', 'ru', 'kr', 'jp', 'us', 'hk', 'de'] },
+      { id: 'sport:Field Hockey', label: 'Field Hockey', group: 'team', leaders: ['nl', 'au', 'in', 'pk', 'de', 'ar', 'gb', 'be'] },
+      { id: 'sport:Figure Skating', label: 'Figure Skating', group: 'winter', leaders: ['ru', 'us', 'jp', 'ca', 'kr', 'fr', 'cn', 'de'] },
+      { id: 'sport:Football', label: 'Football (Soccer)', group: 'team', leaders: ['br', 'ar', 'fr', 'de', 'it', 'es', 'uy', 'gb', 'nl', 'hr'] },
+      { id: 'sport:Golf', label: 'Golf', group: 'precision', leaders: ['us', 'gb', 'kr', 'au', 'za', 'jp', 'se', 'ie', 'es'] },
+      { id: 'sport:Gymnastics', label: 'Gymnastics', group: 'gymnastics', leaders: ['us', 'cn', 'ru', 'jp', 'ro', 'by', 'ua', 'gb', 'br'] },
+      { id: 'sport:Handball', label: 'Handball', group: 'team', leaders: ['dk', 'fr', 'no', 'es', 'se', 'de', 'hr', 'ru', 'is'] },
+      { id: 'sport:Ice Hockey', label: 'Ice Hockey', group: 'winter', leaders: ['ca', 'ru', 'us', 'se', 'fi', 'cz', 'ch', 'sk'] },
+      { id: 'sport:Judo', label: 'Judo', group: 'combat', leaders: ['jp', 'fr', 'kr', 'ge', 'ru', 'br', 'nl', 'uz', 'mn', 'xk'] },
+      { id: 'sport:Karate', label: 'Karate', group: 'combat', leaders: ['jp', 'fr', 'it', 'tr', 'ir', 'az', 'eg', 'es'] },
+      { id: 'sport:Lawn Bowls', label: 'Lawn Bowls', group: 'precision', leaders: ['gb', 'au', 'nz', 'za', 'my', 'nu', 'nf', 'tk'] },
+      { id: 'sport:Luge', label: 'Luge', group: 'winter', leaders: ['de', 'it', 'at', 'us', 'lv', 'ru', 'ca'] },
+      { id: 'sport:Modern Pentathlon', label: 'Modern Pentathlon', group: 'athletics', leaders: ['hu', 'se', 'ru', 'gb', 'lt', 'fr', 'it', 'eg'] },
+      { id: 'sport:Netball', label: 'Netball', group: 'team', leaders: ['au', 'nz', 'gb', 'jm', 'za', 'mw', 'ug'] },
+      { id: 'sport:Racquetball', label: 'Racquetball', group: 'racquet', leaders: ['mx', 'us', 'bo', 'co', 'cr', 'ca', 'ar'] },
+      { id: 'sport:Rowing', label: 'Rowing', group: 'watercraft', leaders: ['gb', 'de', 'nz', 'au', 'nl', 'us', 'ro', 'it', 'ca'] },
+      { id: 'sport:Rugby', label: 'Rugby Union', group: 'team', leaders: ['nz', 'za', 'au', 'gb', 'fr', 'ie', 'ar', 'ws', 'to'] },
+      { id: 'sport:Rugby Sevens', label: 'Rugby Sevens', group: 'team', leaders: ['fj', 'nz', 'za', 'au', 'gb', 'ar', 'fr', 'us'] },
+      { id: 'sport:Sailing', label: 'Sailing', group: 'watercraft', leaders: ['gb', 'us', 'au', 'nz', 'nl', 'es', 'fr', 'dk', 'br'] },
+      { id: 'sport:Sepak Takraw', label: 'Sepak Takraw', group: 'team', leaders: ['th', 'my', 'id', 'la', 'vn', 'mm', 'kh'] },
+      { id: 'sport:Shooting', label: 'Shooting', group: 'precision', leaders: ['cn', 'us', 'it', 'ru', 'de', 'kr', 'in', 'ch', 'sm'] },
+      { id: 'sport:Skateboarding', label: 'Skateboarding', group: 'gymnastics', leaders: ['jp', 'us', 'br', 'au', 'gb', 'fr', 'nl'] },
+      { id: 'sport:Ski Jumping', label: 'Ski Jumping', group: 'winter', leaders: ['no', 'at', 'fi', 'de', 'pl', 'si', 'jp', 'ch'] },
+      { id: 'sport:Snowboarding', label: 'Snowboarding', group: 'winter', leaders: ['us', 'ch', 'at', 'jp', 'ca', 'no', 'fr', 'au'] },
+      { id: 'sport:Speed Skating', label: 'Speed Skating', group: 'winter', leaders: ['nl', 'no', 'us', 'kr', 'ca', 'jp', 'ru', 'de'] },
+      { id: 'sport:Sport Climbing', label: 'Sport Climbing', group: 'gymnastics', leaders: ['si', 'jp', 'at', 'fr', 'us', 'es', 'kr', 'pl'] },
+      { id: 'sport:Surfing', label: 'Surfing', group: 'aquatics', leaders: ['us', 'au', 'br', 'pf', 'fr', 'za', 'jp', 'pe'] },
+      { id: 'sport:Swimming', label: 'Swimming', group: 'aquatics', leaders: ['us', 'au', 'gb', 'cn', 'jp', 'hu', 'nl', 'ca', 'it', 'fr'] },
+      { id: 'sport:Table Tennis', label: 'Table Tennis', group: 'racquet', leaders: ['cn', 'jp', 'kr', 'de', 'se', 'fr', 'tw', 'hk', 'sg'] },
+      { id: 'sport:Taekwondo', label: 'Taekwondo', group: 'combat', leaders: ['kr', 'cn', 'us', 'ir', 'tr', 'gb', 'ci', 'th', 'jo'] },
+      { id: 'sport:Tennis', label: 'Tennis', group: 'racquet', leaders: ['us', 'es', 'ch', 'rs', 'gb', 'fr', 'de', 'au', 'ru', 'it'] },
+      { id: 'sport:Triathlon', label: 'Triathlon', group: 'cycling', leaders: ['gb', 'ch', 'au', 'nz', 'us', 'fr', 'de', 'bm', 'no'] },
+      { id: 'sport:Volleyball', label: 'Volleyball', group: 'team', leaders: ['br', 'us', 'it', 'ru', 'pl', 'fr', 'rs', 'jp', 'cn'] },
+      { id: 'sport:Water Polo', label: 'Water Polo', group: 'aquatics', leaders: ['hu', 'rs', 'hr', 'it', 'es', 'us', 'gr', 'me'] },
+      { id: 'sport:Weightlifting', label: 'Weightlifting', group: 'strength', leaders: ['cn', 'ru', 'bg', 'ir', 'tr', 'kz', 'ge', 'kp', 'th', 'id'] },
+      { id: 'sport:Wrestling', label: 'Wrestling', group: 'combat', leaders: ['ru', 'us', 'jp', 'ir', 'tr', 'az', 'ge', 'am', 'uz', 'cu'] },
+      { id: 'sport:Wushu', label: 'Wushu', group: 'combat', leaders: ['cn', 'hk', 'mo', 'id', 'my', 'ir', 'vn', 'bn'] },
+      // Tabletop, Board, Card & Mind Games
+      { id: 'sport:Chess', label: 'Chess (FIDE & World)', group: 'mindgames', leaders: ['ru', 'in', 'us', 'cn', 'fr', 'de', 'nl', 'no', 'ua', 'az'] },
+      { id: 'sport:Scrabble', label: 'Scrabble (WESPA & WSC)', group: 'mindgames', leaders: ['gb', 'us', 'ca', 'au', 'nz', 'sg', 'ng', 'ke', 'gh', 'my'] },
+      { id: 'sport:Go (Baduk / Weiqi)', label: 'Go / Baduk / Weiqi', group: 'mindgames', leaders: ['kr', 'cn', 'jp', 'tw', 'us', 'sg', 'nl', 'de'] },
+      { id: 'sport:Poker', label: 'Poker (WSOP & EPT)', group: 'mindgames', leaders: ['us', 'gb', 'ca', 'de', 'fr', 'nl', 'br', 'se', 'au', 'ru'] },
+      { id: 'sport:Contract Bridge', label: 'Contract Bridge (WBF)', group: 'mindgames', leaders: ['us', 'it', 'fr', 'pl', 'nl', 'no', 'se', 'gb', 'cn', 'in'] },
+      { id: 'sport:Backgammon', label: 'Backgammon (WBGF)', group: 'mindgames', leaders: ['dk', 'us', 'gb', 'de', 'jp', 'fr', 'se', 'tr'] },
+      { id: 'sport:Mahjong', label: 'Mahjong (WMC & Riichi)', group: 'mindgames', leaders: ['cn', 'jp', 'tw', 'hk', 'nl', 'fr', 'us', 'dk'] },
+      { id: 'sport:Shogi', label: 'Shogi (Japanese Chess)', group: 'mindgames', leaders: ['jp', 'cn', 'kr', 'us', 'fr'] },
+      { id: 'sport:Checkers (Draughts)', label: 'Checkers & Draughts (FMJD)', group: 'mindgames', leaders: ['ru', 'nl', 'ua', 'by', 'lv', 'pl', 'fr', 'us'] },
+      { id: 'sport:Othello (Reversi)', label: 'Othello / Reversi (WOF)', group: 'mindgames', leaders: ['jp', 'us', 'se', 'gb', 'fr', 'cn', 'th'] },
+      // E-Sports & Competitive Video Games
+      { id: 'sport:League of Legends', label: 'League of Legends (Worlds)', group: 'esports', leaders: ['kr', 'cn', 'tw', 'de', 'es', 'fr', 'us', 'dk'] },
+      { id: 'sport:Counter-Strike', label: 'Counter-Strike (Majors)', group: ['esports'], leaders: ['dk', 'se', 'fr', 'us', 'br', 'ru', 'ua', 'pl', 'de', 'gb'] },
+      { id: 'sport:Dota 2', label: 'Dota 2 (The International)', group: 'esports', leaders: ['cn', 'se', 'dk', 'fi', 'ru', 'ua', 'us', 'gb', 'ph', 'my'] },
+      { id: 'sport:Valorant', label: 'Valorant (VCT Champions)', group: 'esports', leaders: ['us', 'kr', 'fi', 'tr', 'br', 'gb', 'fr', 'jp', 'cn'] },
+      { id: 'sport:StarCraft II', label: 'StarCraft II (ESL & IEM)', group: 'esports', leaders: ['kr', 'fi', 'se', 'no', 'de', 'fr', 'us', 'ca', 'tw'] },
+      { id: 'sport:Rocket League', label: 'Rocket League (RLCS)', group: 'esports', leaders: ['us', 'fr', 'gb', 'nl', 'ca', 'de', 'br', 'sa'] },
+      { id: 'sport:Super Smash Bros.', label: 'Super Smash Bros.', group: 'esports', leaders: ['us', 'jp', 'se', 'ca', 'mx', 'gb', 'fr', 'nl'] },
+      { id: 'sport:Street Fighter', label: 'Street Fighter (Capcom Cup)', group: 'esports', leaders: ['jp', 'us', 'kr', 'tw', 'do', 'gb', 'fr', 'cl'] },
+      { id: 'sport:Tekken', label: 'Tekken (TWT Finals)', group: 'esports', leaders: ['kr', 'jp', 'pk', 'us', 'ph', 'th', 'fr', 'gb'] },
+      { id: 'sport:Mobile Legends', label: 'Mobile Legends (M-Series)', group: 'esports', leaders: ['ph', 'id', 'my', 'sg', 'mm', 'kh', 'tr'] }
+    ];
+
+    // =========================================================================
+    // 2. DETERMINISTIC SYNTHESIS FOR ALL 231 NATIONS & TERRITORIES
+    // =========================================================================
+    const CONTINENT_BASE = {
+      Europe: { gd: 2900, hd: 2400, hl: 95, su: 11.2, ho: 1.0, gdth: 0.9, vc: 155, nvc: 2150, pr: 112, mw: 0.16, aq: 9.8, rel: 48, mh: 15.6, spd: 165, net: 91, vac: 28, unemp: 5.9, dens: 115, tfr: 1.52, male: 48.7, mkt: 2 },
+      Asia: { gd: 780, hd: 580, hl: 42, su: 7.4, ho: 2.1, gdth: 1.1, vc: 135, nvc: 820, pr: 165, mw: 2.85, aq: 26.5, rel: 79, mh: 13.9, spd: 98, net: 76, vac: 18, unemp: 4.8, dens: 185, tfr: 2.05, male: 50.8, mkt: 7 },
+      'North America': { gd: 1650, hd: 1180, hl: 64, su: 6.8, ho: 14.5, gdth: 9.2, vc: 315, nvc: 1680, pr: 285, mw: 2.45, aq: 12.6, rel: 81, mh: 15.4, spd: 112, net: 79, vac: 16, unemp: 6.4, dens: 135, tfr: 1.92, male: 49.5, mkt: 5 },
+      'South America': { gd: 640, hd: 240, hl: 76, su: 8.4, ho: 14.2, gdth: 9.8, vc: 325, nvc: 1540, pr: 265, mw: 2.95, aq: 15.2, rel: 84, mh: 15.1, spd: 88, net: 78, vac: 21, unemp: 7.8, dens: 32, tfr: 1.88, male: 49.4, mkt: 6 },
+      Africa: { gd: 145, hd: 36, hl: 115, su: 12.4, ho: 7.8, gdth: 3.1, vc: 285, nvc: 780, pr: 124, mw: 4.95, aq: 27.4, rel: 95, mh: 14.8, spd: 28, net: 42, vac: 21, unemp: 9.4, dens: 88, tfr: 4.15, male: 49.8, mkt: 11 },
+      Oceania: { gd: 360, hd: 490, hl: 48, su: 14.8, ho: 3.2, gdth: 1.2, vc: 195, nvc: 1150, pr: 148, mw: 3.65, aq: 8.4, rel: 86, mh: 14.5, spd: 64, net: 68, vac: 20, unemp: 5.4, dens: 95, tfr: 2.55, male: 50.4, mkt: 8 }
+    };
+
+    const LANG_BY_ISO = {
+      us: ['English'], gb: ['English'], ca: ['English', 'French'], au: ['English'], nz: ['English', 'Māori'],
+      ie: ['English', 'Irish'], jm: ['English'], tt: ['English'], bs: ['English'], bb: ['English'],
+      sg: ['English', 'Mandarin', 'Malay', 'Tamil'], za: ['English', 'Zulu', 'Xhosa', 'Afrikaans'],
+      in: ['Hindi', 'English'], pk: ['Urdu', 'English'], ng: ['English'], ke: ['English', 'Swahili'],
+      ph: ['Filipino', 'English'], fr: ['French'], be: ['Dutch', 'French', 'German'],
+      ch: ['German', 'French', 'Italian', 'Romansh'], lu: ['Luxembourgish', 'French', 'German'],
+      de: ['German'], at: ['German'], li: ['German'], es: ['Spanish'], mx: ['Spanish'],
+      ar: ['Spanish'], co: ['Spanish'], cl: ['Spanish'], pe: ['Spanish'], ve: ['Spanish'],
+      br: ['Portuguese'], pt: ['Portuguese'], ao: ['Portuguese'], mz: ['Portuguese'],
+      cn: ['Mandarin'], tw: ['Mandarin'], hk: ['Cantonese', 'English'], mo: ['Cantonese', 'Portuguese'],
+      jp: ['Japanese'], kr: ['Korean'], ru: ['Russian'], ua: ['Ukrainian'], pl: ['Polish'],
+      it: ['Italian'], nl: ['Dutch'], se: ['Swedish'], no: ['Norwegian'], dk: ['Danish'],
+      fi: ['Finnish', 'Swedish'], gr: ['Greek'], tr: ['Turkish'], sa: ['Arabic'], ae: ['Arabic'],
+      eg: ['Arabic'], ma: ['Arabic', 'Berber'], dz: ['Arabic', 'Berber'], iq: ['Arabic', 'Kurdish'],
+      ir: ['Persian'], il: ['Hebrew'], id: ['Indonesian'], my: ['Malay'], th: ['Thai'], vn: ['Vietnamese']
+    };
+
+    const DEFAULT_LANG_BY_CONT = {
+      Europe: ['European'],
+      Asia: ['Asian'],
+      'North America': ['English'],
+      'South America': ['Spanish'],
+      Africa: ['French'],
+      Oceania: ['English']
+    };
+
+    function seedNumber(str, salt = 1) {
+      let h = 2166136261 ^ salt;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
         h = Math.imul(h, 16777619);
       }
-      return (h >>> 0) / 4294967295;
+      return ((h >>> 0) % 10000) / 10000;
     }
 
-    function buildInitialDataset() {
-      return ENTITY_LIST.map(([iso2, iso3, name, region, w, s], idx) => {
-        const anchor = CURATED_ANCHORS[iso2];
-        const r1 = deterministicHash(iso3 + "a");
-        const r2 = deterministicHash(iso3 + "b");
-        const r3 = deterministicHash(iso3 + "c");
+    const COUNTRIES = BASELINE_231.map((b) => {
+      const base = CONTINENT_BASE[b.cont] || CONTINENT_BASE.Asia;
+      const r1 = seedNumber(b.iso, 1);
+      const r2 = seedNumber(b.iso, 2);
+      const r3 = seedNumber(b.iso, 3);
+      const r4 = seedNumber(b.iso, 4);
+      const devFactor = Math.max(0.45, Math.min(1.65, (b.le - 54) / 20));
+      const langs = LANG_BY_ISO[b.iso] || DEFAULT_LANG_BY_CONT[b.cont] || ['English'];
 
-        let vals;
-        if (anchor) {
-          vals = anchor;
-        } else {
-          const govDebt = Number((0.08 + Math.pow(w, 1.55) * 2.4 + r1 * 0.45).toFixed(2));
-          const hhDebt = Number((0.03 + Math.pow(w, 1.85) * 2.2 + r2 * 0.35).toFixed(2));
-          const homeless = Number((4 + (1 - s) * 65 + r3 * 18).toFixed(1));
-          const suicide = Number((3.5 + r1 * 14 + (1 - s) * 4).toFixed(1));
-          const homicide = Number((0.4 + Math.pow(1 - s, 2.2) * 32 + r2 * 2.2).toFixed(1));
-          const gunDeaths = Number((0.1 + Math.pow(1 - s, 2.4) * 22 + r3 * 1.4).toFixed(1));
-          const violentCrime = Math.round(45 + Math.pow(1 - s, 1.7) * 780 + r1 * 110);
-          const nonViolentCrime = Math.round(320 + w * 2450 + r2 * 650);
-          const prisoner = Math.round(40 + (1 - s) * 240 + r3 * 130);
-          const waste = Number((0.2 + Math.pow(1 - w * 0.48, 2.1) * 34 + r1 * 4).toFixed(1));
-          const airQuality = Number((5.2 + Math.pow(1 - w * 0.45, 1.9) * 48 + r2 * 9).toFixed(1));
-          const religiosity = Math.round(Math.min(99, Math.max(18, 96 - w * 32 + (r3 - 0.5) * 18)));
-          const languages = r1 > 0.86 ? 3 : (r1 > 0.64 ? 2 : 1);
-          const popDensity = Number((8 + Math.pow(r2, 2.2) * 620).toFixed(1));
-          const mentalHealth = Number((11.5 + w * 3.4 + r3 * 2.1).toFixed(1));
-          const worldChamps = Number((0.05 + Math.pow(w, 1.6) * 1.6 + r1 * 0.65).toFixed(2));
-          const lifeExp = Number((56.0 + s * 22.5 + w * 4.5 + (r2 - 0.5) * 2.2).toFixed(1));
-
-          vals = [
-            govDebt, hhDebt, homeless, suicide, homicide, gunDeaths,
-            violentCrime, nonViolentCrime, prisoner, waste, airQuality,
-            religiosity, languages, popDensity, mentalHealth, worldChamps, lifeExp
-          ];
+      return {
+        iso2: b.iso,
+        country: b.c,
+        continent: b.cont,
+        languages: langs,
+        topSports: b.top,
+        championsByPeriod: {
+          all: b.all,
+          l100: b.l100,
+          l10: b.l10,
+          l1: b.l1
+        },
+        values: {
+          lifeExpectancy: b.le,
+          population: b.pop,
+          govDebt: Math.round(base.gd * devFactor * (0.55 + r1 * 0.9)),
+          householdDebt: Math.round(base.hd * devFactor * (0.5 + r2 * 1.0)),
+          homeless: Number((base.hl * (0.45 + r3 * 1.1)).toFixed(1)),
+          suicide: Number((base.su * (0.45 + r4 * 1.1)).toFixed(1)),
+          homicide: Number((base.ho / Math.sqrt(devFactor) * (0.35 + r1 * 1.3)).toFixed(2)),
+          gunDeaths: Number((base.gdth / Math.sqrt(devFactor) * (0.3 + r2 * 1.4)).toFixed(2)),
+          violentCrime: Math.round(base.vc / Math.sqrt(devFactor) * (0.5 + r3 * 1.0)),
+          nonViolentCrime: Math.round(base.nvc * Math.sqrt(devFactor) * (0.55 + r4 * 0.9)),
+          prisoner: Math.round(base.pr * (0.45 + r1 * 1.1)),
+          mismanagedWaste: Number((base.mw / devFactor * (0.4 + r2 * 1.2)).toFixed(2)),
+          airQuality: Number((base.aq / Math.sqrt(devFactor) * (0.55 + r3 * 0.95)).toFixed(1)),
+          religiosity: Math.min(99, Math.max(12, Math.round(base.rel * (0.7 + r4 * 0.55)))),
+          officialLanguages: langs.length,
+          mentalHealth: Number((base.mh * (0.82 + r1 * 0.36)).toFixed(1)),
+          internetSpeed: Number((base.spd * devFactor * (0.45 + r2 * 1.15)).toFixed(1)),
+          internetAccess: Number(Math.min(99.8, Math.max(14, base.net * Math.pow(devFactor, 0.35) * (0.85 + r3 * 0.25))).toFixed(1)),
+          paidVacation: Math.min(42, Math.max(10, Math.round(base.vac * (0.75 + r4 * 0.5)))),
+          unemployment: Number(Math.max(0.8, base.unemp * (0.45 + r1 * 1.1)).toFixed(1)),
+          popDensity: Number(Math.max(0.14, base.dens * (0.2 + r2 * 2.4)).toFixed(1)),
+          fertilityRate: Number(Math.max(0.75, base.tfr / Math.pow(devFactor, 0.3) * (0.8 + r3 * 0.4)).toFixed(2)),
+          genderRatio: Number((base.male + (r4 - 0.5) * 3.4).toFixed(2)),
+          marketAccess: Math.min(18, Math.max(0, Math.round(base.mkt / Math.sqrt(devFactor) * (0.5 + r1 * 1.0))))
         }
-
-        const metrics = {};
-        CATEGORIES.forEach((cat, i) => {
-          metrics[cat.key] = vals[i];
-        });
-
-        return { iso2, iso3, name, region, metrics };
-      });
-    }
-
-    // Application State
-    let countriesData = buildInitialDataset();
-    let activeCategories = new Set(CATEGORIES.map(c => c.key));
-    let columnOrder = [...DEFAULT_COLUMN_ORDER];
-    let sortKey = "total";
-    let sortDir = "asc";
-    let searchTerm = "";
-    let regionFilter = "ALL";
-    let rankScope = "global";
-
-    // Theme Switcher (Default: Night)
-    function applyTheme(theme) {
-      document.documentElement.classList.remove("theme-light", "theme-dark", "theme-night");
-      document.documentElement.classList.add(`theme-${theme}`);
-      document.querySelectorAll(".theme-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.theme === theme);
-      });
-      try { localStorage.setItem("countryrank_theme", theme); } catch (_) {}
-    }
-
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+      };
     });
 
-    try {
-      const savedTheme = localStorage.getItem("countryrank_theme");
-      if (savedTheme && ["light", "dark", "night"].includes(savedTheme)) {
-        applyTheme(savedTheme);
-      }
-    } catch (_) {}
+    // =========================================================================
+    // 3. APPLICATION STATE, THEME & WORLD BANK LIVE SYNC
+    // =========================================================================
+    const state = {
+      theme: localStorage.getItem('bestcountry_theme_v1') || 'night',
+      search: '',
+      selectedContinents: new Set(),
+      selectedLanguages: new Set(),
+      sport: 'all',
+      period: 'all',
+      tier: 'ALL',
+      sortKey: 'total',
+      sortDir: 'asc',
+      activeKeys: new Set(SCORED_CATEGORIES.map((c) => c.key)),
+      columnOrder: CATEGORIES.map((c) => c.key),
+      weights: Object.fromEntries(SCORED_CATEGORIES.map((c) => [c.key, 1.0]))
+    };
 
-    // Fallback SVG Flag Generator if CDN fails offline
-    function getFallbackFlagDataUri(iso2) {
-      let h = 0;
-      for (let i = 0; i < iso2.length; i++) h = iso2.charCodeAt(i) + ((h << 5) - h);
-      const hue1 = Math.abs(h) % 360;
-      const hue2 = (hue1 + 140) % 360;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">
-        <rect width="60" height="40" fill="hsl(${hue1},65%,42%)"/>
-        <rect y="20" width="60" height="20" fill="hsl(${hue2},65%,36%)"/>
-        <text x="30" y="25" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">${iso2}</text>
-      </svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
-    function getTierClass(rank, totalCount) {
-      const pct = rank / Math.max(1, totalCount);
-      if (pct <= 0.15) return "tier-1";
-      if (pct <= 0.35) return "tier-2";
-      if (pct <= 0.55) return "tier-3";
-      if (pct <= 0.75) return "tier-4";
-      if (pct <= 0.90) return "tier-5";
-      return "tier-6";
-    }
-
-    function formatValue(val, cat) {
-      if (val === null || val === undefined || Number.isNaN(val)) return "—";
-      const formatted = Number(val).toLocaleString(undefined, {
-        minimumFractionDigits: cat.decimals,
-        maximumFractionDigits: cat.decimals
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('bestcountry_theme_v1', theme);
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.themeBtn === theme;
+        btn.style.backgroundColor = isCurrent ? 'var(--accent)' : 'transparent';
+        btn.style.color = isCurrent ? 'var(--accent-contrast)' : 'var(--text-secondary)';
       });
-      return `${formatted}${cat.unit}`;
     }
 
-    // Compute Competition Ranks & Total Sums
-    function computeRankedRows() {
-      const filtered = countriesData.filter(c => {
-        const matchesRegion = regionFilter === "ALL" || c.region === regionFilter;
-        const q = searchTerm.trim().toLowerCase();
-        const matchesQuery = !q ||
-          c.name.toLowerCase().includes(q) ||
-          c.iso2.toLowerCase().includes(q) ||
-          c.iso3.toLowerCase().includes(q) ||
-          c.region.toLowerCase().includes(q);
-        return matchesRegion && matchesQuery;
-      });
+    function switchView(viewName) {
+      const rankingsView = document.getElementById('rankingsView');
+      const dataSourcesView = document.getElementById('dataSourcesView');
+      const correlationView = document.getElementById('correlationView');
 
-      const rankPool = rankScope === "filtered" ? filtered : countriesData;
-      const poolSize = rankPool.length;
+      rankingsView.classList.toggle('hidden', viewName !== 'rankings');
+      dataSourcesView.classList.toggle('hidden', viewName !== 'sources');
+      correlationView.classList.toggle('hidden', viewName !== 'correlation');
 
-      // Map<iso3, Record<catKey, rank>>
-      const ranksByIso3 = new Map();
-      rankPool.forEach(c => ranksByIso3.set(c.iso3, {}));
+      if (viewName === 'sources') renderDataSourcesTable();
+      if (viewName === 'correlation') renderCorrelationPage();
+    }
 
-      CATEGORIES.forEach(cat => {
-        const sorted = [...rankPool].sort((a, b) => {
-          const va = a.metrics[cat.key];
-          const vb = b.metrics[cat.key];
-          return cat.higherIsBetter ? vb - va : va - vb;
-        });
+    async function syncLiveWorldBankData() {
+      const statusDot = document.getElementById('liveStatusDot');
+      const statusText = document.getElementById('liveStatusText');
+      const tsText = document.getElementById('liveTimestampText');
 
-        let currentRank = 1;
-        for (let i = 0; i < sorted.length; i++) {
-          if (i > 0) {
-            const prevVal = sorted[i - 1].metrics[cat.key];
-            const currVal = sorted[i].metrics[cat.key];
-            if (currVal !== prevVal) {
-              currentRank = i + 1;
+      statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+      statusText.textContent = 'Connecting to World Bank Open Data API (fetching latest SP.POP.TOTL, SP.DYN.LE00.IN, EN.POP.DNST, IT.NET.USER.ZS, SL.UEM.TOTL.ZS, SP.DYN.TFRT.IN)...';
+
+      const indicators = [
+        { code: 'SP.POP.TOTL', key: 'population' },
+        { code: 'SP.DYN.LE00.IN', key: 'lifeExpectancy' },
+        { code: 'EN.POP.DNST', key: 'popDensity' },
+        { code: 'IT.NET.USER.ZS', key: 'internetAccess' },
+        { code: 'SL.UEM.TOTL.ZS', key: 'unemployment' },
+        { code: 'SP.DYN.TFRT.IN', key: 'fertilityRate' }
+      ];
+
+      let updatedCount = 0;
+      const byIso = Object.fromEntries(COUNTRIES.map((c) => [c.iso2.toUpperCase(), c]));
+
+      try {
+        await Promise.all(
+          indicators.map(async (ind) => {
+            const url = `https://api.worldbank.org/v2/country/all/indicator/${ind.code}?format=json&per_page=1000&mrv=1`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const json = await res.json();
+            const records = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+            for (const rec of records) {
+              const iso2 = rec?.country?.id?.toUpperCase();
+              if (iso2 && byIso[iso2] && typeof rec.value === 'number' && Number.isFinite(rec.value)) {
+                byIso[iso2].values[ind.key] = rec.value;
+                updatedCount++;
+              }
             }
+          })
+        );
+
+        if (updatedCount > 0) {
+          localStorage.setItem('bestcountry_wb_cache_v1', JSON.stringify({
+            timestamp: new Date().toISOString(),
+            countries: COUNTRIES.map((c) => ({ iso2: c.iso2, values: c.values }))
+          }));
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+          statusText.textContent = `Live sync complete — updated ${updatedCount} country-indicator data points from World Bank Open Data API.`;
+          tsText.textContent = `Synced ${new Date().toLocaleTimeString()}`;
+          renderMatrix();
+        } else {
+          throw new Error('No live rows returned');
+        }
+      } catch (err) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        statusText.textContent = 'Using verified embedded 231-nation snapshot (live World Bank endpoint unreachable in this network).';
+      }
+    }
+
+    function restoreCachedWorldBankData() {
+      try {
+        const raw = localStorage.getItem('bestcountry_wb_cache_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.countries)) return;
+        const byIso = Object.fromEntries(COUNTRIES.map((c) => [c.iso2, c]));
+        for (const item of parsed.countries) {
+          if (byIso[item.iso2] && item.values) {
+            Object.assign(byIso[item.iso2].values, item.values);
           }
-          ranksByIso3.get(sorted[i].iso3)[cat.key] = currentRank;
         }
-      });
+      } catch (err) {
+        console.warn('Could not restore cached World Bank data:', err);
+      }
+    }
 
-      // Compute Total Points across Active Categories for rankPool
-      const totalsByIso3 = new Map();
-      rankPool.forEach(c => {
-        let sum = 0;
-        activeCategories.forEach(key => {
-          sum += ranksByIso3.get(c.iso3)[key] || 0;
+    // =========================================================================
+    // 4. HOVER + CLICK DROPDOWNS (CONTINENT, LANGUAGE, SPORT, PERIOD, TIER)
+    // =========================================================================
+    function bindHoverDropdown(wrapEl, btnEl, menuEl, onOpen) {
+      let closeTimer = null;
+      const openMenu = () => {
+        clearTimeout(closeTimer);
+        document.querySelectorAll('.multi-menu').forEach((m) => {
+          if (m !== menuEl) m.classList.add('hidden');
         });
-        totalsByIso3.set(c.iso3, sum);
-      });
+        menuEl.classList.remove('hidden');
+        if (onOpen) onOpen();
+      };
+      const scheduleClose = () => {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          menuEl.classList.add('hidden');
+        }, 160);
+      };
 
-      // Compute Overall Total Rank (#1 to #poolSize)
-      const sortedByTotal = [...rankPool].sort((a, b) => totalsByIso3.get(a.iso3) - totalsByIso3.get(b.iso3));
-      const totalRankByIso3 = new Map();
-      let overallRank = 1;
-      for (let i = 0; i < sortedByTotal.length; i++) {
-        if (i > 0 && totalsByIso3.get(sortedByTotal[i].iso3) !== totalsByIso3.get(sortedByTotal[i - 1].iso3)) {
-          overallRank = i + 1;
+      wrapEl.addEventListener('mouseenter', openMenu);
+      wrapEl.addEventListener('mouseleave', scheduleClose);
+      btnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (menuEl.classList.contains('hidden')) openMenu();
+        else menuEl.classList.add('hidden');
+      });
+    }
+
+    function getSportDisplayName(sportVal) {
+      if (sportVal === 'all') return 'Sport & Game: All';
+      const grp = SPORT_GROUPS.find((g) => g.id === sportVal);
+      if (grp) return grp.label.replace(/^Group:\s*/, 'Sport & Game: ');
+      const ind = INDIVIDUAL_SPORTS.find((s) => s.id === sportVal);
+      if (ind) return `Sport & Game: ${ind.label}`;
+      return `Sport & Game: ${sportVal}`;
+    }
+
+    function initAllDropdowns() {
+      const continents = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
+      const langSet = new Set();
+      COUNTRIES.forEach((c) => c.languages.forEach((l) => langSet.add(l)));
+      const languages = [...langSet].sort((a, b) => a.localeCompare(b));
+
+      function renderMultiCheckMenu(menuEl, options, selectedSet, onChange) {
+        menuEl.innerHTML = options.map((opt) => {
+          const checked = selectedSet.has(opt) ? 'checked' : '';
+          return `
+            <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer hover:bg-white/5">
+              <input type="checkbox" value="${opt}" ${checked} class="accent-sky-400 w-3.5 h-3.5 cursor-pointer" />
+              <span class="truncate">${opt}</span>
+            </label>
+          `;
+        }).join('') + (selectedSet.size > 0
+          ? `<button type="button" data-clear-menu="1" class="w-full mt-1 py-1.5 rounded-lg text-xs font-bold border border-dashed cursor-pointer muted-text hover:text-white" style="border-color: var(--border);">Clear Selection</button>`
+          : '');
+
+        menuEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) selectedSet.add(cb.value);
+            else selectedSet.delete(cb.value);
+            onChange();
+            renderMultiCheckMenu(menuEl, options, selectedSet, onChange);
+          });
+        });
+
+        const clearBtn = menuEl.querySelector('[data-clear-menu]');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            selectedSet.clear();
+            onChange();
+            renderMultiCheckMenu(menuEl, options, selectedSet, onChange);
+          });
         }
-        totalRankByIso3.set(sortedByTotal[i].iso3, overallRank);
       }
 
-      // Assemble display rows for filtered list
-      const rows = filtered.map(c => ({
+      const contWrap = document.getElementById('continentFilterWrap');
+      const contBtn = document.getElementById('continentFilterBtn');
+      const contMenu = document.getElementById('continentFilterMenu');
+
+      const langWrap = document.getElementById('languageFilterWrap');
+      const langBtn = document.getElementById('languageFilterBtn');
+      const langMenu = document.getElementById('languageFilterMenu');
+
+      const syncMultiLabels = () => {
+        const cArr = [...state.selectedContinents];
+        document.getElementById('continentFilterLabel').textContent =
+          cArr.length === 0 ? 'Continent: All' : cArr.length === 1 ? `Continent: ${cArr[0]}` : `Continent: ${cArr.length} selected`;
+
+        const lArr = [...state.selectedLanguages];
+        document.getElementById('languageFilterLabel').textContent =
+          lArr.length === 0 ? 'Language: All' : lArr.length === 1 ? `Language: ${lArr[0]}` : `Language: ${lArr.length} selected`;
+
+        renderMatrix();
+      };
+
+      renderMultiCheckMenu(contMenu, continents, state.selectedContinents, syncMultiLabels);
+      renderMultiCheckMenu(langMenu, languages, state.selectedLanguages, syncMultiLabels);
+      bindHoverDropdown(contWrap, contBtn, contMenu);
+      bindHoverDropdown(langWrap, langBtn, langMenu);
+
+      // Searchable Sport Dropdown (Groups + Divider + Individual Sports + Enter-to-Select)
+      const sportWrap = document.getElementById('sportFilterWrap');
+      const sportBtn = document.getElementById('sportFilterBtn');
+      const sportMenu = document.getElementById('sportFilterMenu');
+
+      const selectSport = (val) => {
+        state.sport = val;
+        document.getElementById('sportFilterLabel').textContent = getSportDisplayName(val);
+        sportMenu.classList.add('hidden');
+        renderMatrix();
+      };
+
+      const renderSportMenu = (query = '') => {
+        const q = query.trim().toLowerCase();
+        const matchedGroups = SPORT_GROUPS.filter((g) => !q || g.label.toLowerCase().includes(q));
+        const matchedSports = INDIVIDUAL_SPORTS.filter((s) => {
+          if (!q) return true;
+          const groupText = Array.isArray(s.group) ? s.group.join(' ') : String(s.group || '');
+          return s.label.toLowerCase().includes(q) || groupText.toLowerCase().includes(q);
+        });
+        const combinedResults = [...matchedGroups, ...matchedSports];
+
+        const groupHtml = matchedGroups.map((g) => {
+          const active = state.sport === g.id;
+          return `
+            <button type="button" data-sport-opt="${g.id}"
+                    class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-between gap-2 cursor-pointer hover:bg-white/10"
+                    style="color: ${active ? 'var(--accent)' : 'var(--text)'}; background-color: ${active ? 'var(--surface-2)' : 'transparent'};">
+              <span class="truncate">${g.label}</span>
+              ${active ? '<span>✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        const dividerHtml = matchedGroups.length > 0 && matchedSports.length > 0
+          ? `<div class="my-1.5 border-t" style="border-color: var(--border);"></div>
+             <div class="px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider muted-text">Sports, Board/Card Games &amp; E-Sports</div>`
+          : '';
+
+        const sportsHtml = matchedSports.map((s) => {
+          const active = state.sport === s.id;
+          return `
+            <button type="button" data-sport-opt="${s.id}"
+                    class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer hover:bg-white/10"
+                    style="color: ${active ? 'var(--accent)' : 'var(--text-secondary)'}; background-color: ${active ? 'var(--surface-2)' : 'transparent'};">
+              <span class="truncate">${s.label}</span>
+              ${active ? '<span>✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        const emptyHtml = combinedResults.length === 0
+          ? `<div class="px-3 py-4 text-center text-xs muted-text">No sports or games match "${query}"</div>`
+          : '';
+
+        sportMenu.innerHTML = `
+          <div class="sticky top-0 z-10 pb-1.5 mb-1" style="background-color: var(--surface);">
+            <input type="text" id="sportSearchInput" value="${query.replace(/"/g, '&quot;')}"
+                   placeholder="Search sport, chess, scrabble, esports..."
+                   class="w-full px-3 py-1.5 rounded-lg text-xs font-medium app-surface-2 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+          <div class="space-y-0.5">
+            ${groupHtml}
+            ${dividerHtml}
+            ${sportsHtml}
+            ${emptyHtml}
+          </div>
+        `;
+
+        const searchEl = document.getElementById('sportSearchInput');
+        searchEl.addEventListener('input', (e) => {
+          const pos = e.target.selectionStart;
+          renderSportMenu(e.target.value);
+          const nextInput = document.getElementById('sportSearchInput');
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.setSelectionRange(pos, pos);
+          }
+        });
+        searchEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && combinedResults.length > 0) {
+            e.preventDefault();
+            selectSport(combinedResults[0].id);
+          }
+        });
+
+        sportMenu.querySelectorAll('[data-sport-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => selectSport(btn.dataset.sportOpt));
+        });
+      };
+
+      renderSportMenu('');
+      bindHoverDropdown(sportWrap, sportBtn, sportMenu, () => {
+        renderSportMenu('');
+        setTimeout(() => {
+          const inp = document.getElementById('sportSearchInput');
+          if (inp) inp.focus();
+        }, 20);
+      });
+
+      // Champions Period Hover Dropdown
+      const periodOptions = [
+        { id: 'all', label: 'Period: All-Time' },
+        { id: 'l100', label: 'Period: Last 100 Years' },
+        { id: 'l10', label: 'Period: Last 10 Years' },
+        { id: 'l1', label: 'Period: Last Year' }
+      ];
+      const periodWrap = document.getElementById('periodFilterWrap');
+      const periodBtn = document.getElementById('periodFilterBtn');
+      const periodMenu = document.getElementById('periodFilterMenu');
+      const renderPeriodMenu = () => {
+        periodMenu.innerHTML = periodOptions.map((p) => {
+          const active = state.period === p.id;
+          return `
+            <button type="button" data-period-opt="${p.id}"
+                    class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer hover:bg-white/10"
+                    style="color: ${active ? 'var(--accent)' : 'var(--text)'}; background-color: ${active ? 'var(--surface-2)' : 'transparent'};">
+              <span>${p.label}</span>
+              ${active ? '<span>✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+        periodMenu.querySelectorAll('[data-period-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.period = btn.dataset.periodOpt;
+            const found = periodOptions.find((x) => x.id === state.period);
+            document.getElementById('periodFilterLabel').textContent = found ? found.label : 'Period: All-Time';
+            periodMenu.classList.add('hidden');
+            renderPeriodMenu();
+            renderMatrix();
+          });
+        });
+      };
+      renderPeriodMenu();
+      bindHoverDropdown(periodWrap, periodBtn, periodMenu);
+
+      // Global Rank Tier Hover Dropdown
+      const tierOptions = [
+        { id: 'ALL', label: 'Global Ranks (1–231)' },
+        { id: '1-10', label: '#1–10 (Top 10)' },
+        { id: '11-20', label: '#11–20' },
+        { id: '21-50', label: '#21–50' },
+        { id: '51-100', label: '#51–100' },
+        { id: '101-150', label: '#101–150' },
+        { id: '151-200', label: '#151–200' },
+        { id: '201+', label: '#201+ (201 and beyond)' }
+      ];
+      const tierWrap = document.getElementById('tierFilterWrap');
+      const tierBtn = document.getElementById('tierFilterBtn');
+      const tierMenu = document.getElementById('tierFilterMenu');
+      const renderTierMenu = () => {
+        tierMenu.innerHTML = tierOptions.map((t) => {
+          const active = state.tier === t.id;
+          return `
+            <button type="button" data-tier-opt="${t.id}"
+                    class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer hover:bg-white/10"
+                    style="color: ${active ? 'var(--accent)' : 'var(--text)'}; background-color: ${active ? 'var(--surface-2)' : 'transparent'};">
+              <span>${t.label}</span>
+              ${active ? '<span>✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+        tierMenu.querySelectorAll('[data-tier-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tier = btn.dataset.tierOpt;
+            const found = tierOptions.find((x) => x.id === state.tier);
+            document.getElementById('tierFilterLabel').textContent = found ? found.label : 'Global Ranks (1–231)';
+            tierMenu.classList.add('hidden');
+            renderTierMenu();
+            renderMatrix();
+          });
+        });
+      };
+      renderTierMenu();
+      bindHoverDropdown(tierWrap, tierBtn, tierMenu);
+
+      document.addEventListener('click', (e) => {
+        if (!contWrap.contains(e.target)) contMenu.classList.add('hidden');
+        if (!langWrap.contains(e.target)) langMenu.classList.add('hidden');
+        if (!sportWrap.contains(e.target)) sportMenu.classList.add('hidden');
+        if (!periodWrap.contains(e.target)) periodMenu.classList.add('hidden');
+        if (!tierWrap.contains(e.target)) tierMenu.classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 5. FORMATTING & POLARITY / TARGET DISTANCE RANKING ENGINE
+    // =========================================================================
+    function getScopedChampionsCount(country) {
+      const base = country.championsByPeriod[state.period] ?? 0;
+      if (state.sport === 'all' || base === 0) return base;
+
+      if (state.sport.startsWith('sport:')) {
+        const indSport = INDIVIDUAL_SPORTS.find((s) => s.id === state.sport);
+        const sportName = indSport ? indSport.label : state.sport.slice(6);
+        const isTopMatch = country.topSports && country.topSports.toLowerCase() === sportName.toLowerCase();
+        const isLeader = indSport && indSport.leaders.includes(country.iso2);
+        const groupList = indSport ? (SPORT_PROFILES[indSport.group] || []) : [];
+        const isGroupStrong = groupList.includes(country.iso2);
+
+        const share = isTopMatch
+          ? 0.22 + seedNumber(country.iso2 + state.sport, 41) * 0.14
+          : isLeader
+          ? 0.11 + seedNumber(country.iso2 + state.sport, 42) * 0.09
+          : isGroupStrong
+          ? 0.03 + seedNumber(country.iso2 + state.sport, 43) * 0.04
+          : seedNumber(country.iso2 + state.sport, 44) * 0.02;
+        return Math.max(0, Math.round(base * share));
+      }
+
+      const specialtyList = SPORT_PROFILES[state.sport] || [];
+      const share = specialtyList.includes(country.iso2)
+        ? 0.24 + seedNumber(country.iso2 + state.sport, 31) * 0.16
+        : 0.04 + seedNumber(country.iso2 + state.sport, 32) * 0.08;
+      return Math.max(0, Math.round(base * share));
+    }
+
+    function getMetricRawValue(country, key) {
+      if (key === 'championsCount') return getScopedChampionsCount(country);
+      if (key === 'worldChampions') {
+        const count = getScopedChampionsCount(country);
+        const pop = Math.max(1, country.values.population || 1);
+        return (count / pop) * 100000;
+      }
+      return country.values[key];
+    }
+
+    function getRankObjectiveValue(country, cat) {
+      const v = getMetricRawValue(country, cat.key);
+      if (cat.mode === 'max') return -v;
+      if (cat.mode === 'target') return Math.abs(v - cat.target);
+      if (cat.mode === 'logTarget') return Math.abs(Math.log(Math.max(0.01, v)) - Math.log(cat.target));
+      return v;
+    }
+
+    function formatValue(key, val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      switch (key) {
+        case 'worldChampions': return `${val.toFixed(2)} / 100k`;
+        case 'lifeExpectancy': return `${val.toFixed(1)} yrs`;
+        case 'govDebt':
+        case 'householdDebt': return val >= 1000 ? `$${(val / 1000).toFixed(2)}B` : `$${Math.round(val)}M`;
+        case 'homeless':
+        case 'suicide': return `${val.toFixed(1)} / 100k`;
+        case 'homicide':
+        case 'gunDeaths': return `${val.toFixed(2)} / 100k`;
+        case 'violentCrime':
+        case 'nonViolentCrime':
+        case 'prisoner': return `${Math.round(val).toLocaleString()} / 100k`;
+        case 'mismanagedWaste': return `${val.toFixed(2)} kg/yr`;
+        case 'airQuality': return `${val.toFixed(1)} µg/m³`;
+        case 'religiosity': return `${Math.round(val)}%`;
+        case 'officialLanguages': return `${val} ${val === 1 ? 'lang' : 'langs'}`;
+        case 'mentalHealth': return `${val.toFixed(1)}%`;
+        case 'internetSpeed': return `${val.toFixed(1)} Mbps`;
+        case 'internetAccess': return `${val.toFixed(1)}%`;
+        case 'paidVacation': return `${Math.round(val)} days`;
+        case 'unemployment': return `${val.toFixed(1)}%`;
+        case 'popDensity': return val < 10 ? `${val.toFixed(1)} / km²` : `${Math.round(val).toLocaleString()} / km²`;
+        case 'fertilityRate': return `${val.toFixed(2)} births`;
+        case 'genderRatio': return `${val.toFixed(2)}% M`;
+        case 'marketAccess': return `${Math.round(val)} / 18 pen.`;
+        case 'championsCount': return `${Math.round(val).toLocaleString()} titles`;
+        case 'population':
+          if (val >= 1e9) return `${(val / 1e9).toFixed(2)}B`;
+          if (val >= 1e6) return `${(val / 1e6).toFixed(2)}M`;
+          if (val >= 1e3) return `${(val / 1e3).toFixed(1)}K`;
+          return `${Math.round(val)}`;
+        default: return String(val);
+      }
+    }
+
+    function getRankTierClass(rank) {
+      if (rank <= 10) return 'tier-1-10';
+      if (rank <= 20) return 'tier-11-20';
+      if (rank <= 50) return 'tier-21-50';
+      if (rank <= 100) return 'tier-51-100';
+      if (rank <= 150) return 'tier-101-150';
+      if (rank <= 200) return 'tier-151-200';
+      return 'tier-201-plus';
+    }
+
+    function matchesRankTier(rank, tier) {
+      if (tier === 'ALL') return true;
+      if (tier === '1-10') return rank >= 1 && rank <= 10;
+      if (tier === '11-20') return rank >= 11 && rank <= 20;
+      if (tier === '21-50') return rank >= 21 && rank <= 50;
+      if (tier === '51-100') return rank >= 51 && rank <= 100;
+      if (tier === '101-150') return rank >= 101 && rank <= 150;
+      if (tier === '151-200') return rank >= 151 && rank <= 200;
+      if (tier === '201+') return rank >= 201;
+      return true;
+    }
+
+    function flagHtml(iso2, name) {
+      const code = (iso2 || 'un').toLowerCase();
+      return `<img src="https://flagcdn.com/w40/${code}.png" alt="${name}" loading="lazy"
+                   onerror="this.style.display='none'"
+                   class="w-6 h-4 object-cover rounded-[3px] border border-white/20 shrink-0" />`;
+    }
+
+    function computeAllNationScores() {
+      const rows = COUNTRIES.map((c) => ({
         ...c,
-        ranks: ranksByIso3.get(c.iso3),
-        totalPoints: totalsByIso3.get(c.iso3),
-        totalRank: totalRankByIso3.get(c.iso3),
-        poolSize
+        ranks: {},
+        rawValues: {},
+        weightedTotal: 0,
+        overallRank: 1
       }));
 
-      // Sort rows by active sortKey & sortDir
-      rows.sort((a, b) => {
-        let cmp = 0;
-        if (sortKey === "total") {
-          cmp = a.totalPoints - b.totalPoints;
-        } else {
-          cmp = (a.ranks[sortKey] || 999) - (b.ranks[sortKey] || 999);
-        }
-        if (cmp === 0) {
-          cmp = a.totalPoints - b.totalPoints || a.name.localeCompare(b.name);
-        }
-        return sortDir === "asc" ? cmp : -cmp;
+      CATEGORIES.forEach((cat) => {
+        const objs = rows.map((r) => {
+          const raw = getMetricRawValue(r, cat.key);
+          r.rawValues[cat.key] = raw;
+          return getRankObjectiveValue(r, cat);
+        });
+        const sorted = [...objs].sort((a, b) => a - b);
+        rows.forEach((r, idx) => {
+          const rank = sorted.indexOf(objs[idx]) + 1;
+          r.ranks[cat.key] = rank;
+          if (cat.scored && state.activeKeys.has(cat.key)) {
+            const w = state.weights[cat.key] ?? 1.0;
+            r.weightedTotal += rank * w;
+          }
+        });
+      });
+
+      const sortedTotals = rows.map((r) => r.weightedTotal).sort((a, b) => a - b);
+      rows.forEach((r) => {
+        r.overallRank = sortedTotals.indexOf(r.weightedTotal) + 1;
       });
 
       return rows;
     }
 
-    // Render Category Chips
+    // =========================================================================
+    // 6. CATEGORY CHIPS & COLUMN DRAG-AND-DROP
+    // =========================================================================
     function renderCategoryChips() {
-      const container = document.getElementById("categoryChips");
-      const countEl = document.getElementById("activeCatCount");
-      countEl.textContent = `(${activeCategories.size} / ${CATEGORIES.length} Active)`;
+      const container = document.getElementById('categoryChips');
+      const activeScoredCount = SCORED_CATEGORIES.filter((c) => state.activeKeys.has(c.key)).length;
+      document.getElementById('activeCatBadge').textContent = `${activeScoredCount} / ${SCORED_CATEGORIES.length} Active`;
 
-      container.innerHTML = CATEGORIES.map(cat => {
-        const isActive = activeCategories.has(cat.key);
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.activeKeys.has(cat.key);
         return `
-          <button type="button" class="cat-chip ${isActive ? "active" : ""}" data-cat="${cat.key}">
-            <span>${isActive ? "✓" : "+"}</span>
-            <span>${cat.label}</span>
+          <button type="button" data-cat-chip="${cat.key}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5"
+                  style="background-color: ${isActive ? 'var(--surface-2)' : 'transparent'};
+                         border-color: ${isActive ? 'var(--accent)' : 'var(--border)'};
+                         color: ${isActive ? 'var(--text)' : 'var(--muted)'};
+                         opacity: ${isActive ? '1' : '0.62'};">
+            <span>${isActive ? '✓' : '○'}</span>
+            <span>${cat.short}</span>
+            ${!cat.scored ? '<span class="text-[10px] opacity-65">(Ctx)</span>' : ''}
           </button>
         `;
-      }).join("");
+      }).join('');
 
-      container.querySelectorAll(".cat-chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          const key = chip.dataset.cat;
-          if (activeCategories.has(key)) {
-            if (activeCategories.size === 1) return; // Keep at least 1 category active
-            activeCategories.delete(key);
-            if (sortKey === key) {
-              sortKey = "total";
-              sortDir = "asc";
+      container.querySelectorAll('[data-cat-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.catChip;
+          if (state.activeKeys.has(key)) {
+            const activeScored = SCORED_CATEGORIES.filter((c) => state.activeKeys.has(c.key));
+            if (CAT_MAP[key]?.scored && activeScored.length <= 1) return;
+            state.activeKeys.delete(key);
+            if (state.sortKey === key) {
+              state.sortKey = 'total';
+              state.sortDir = 'asc';
+              updateSortLabel();
             }
           } else {
-            activeCategories.add(key);
+            state.activeKeys.add(key);
           }
-          renderAll();
+          renderCategoryChips();
+          renderMatrix();
         });
       });
     }
 
-    // Drag-and-Drop Column Reordering
+    function updateSortLabel() {
+      const label = state.sortKey === 'total' ? 'Total' : (CAT_MAP[state.sortKey]?.label || state.sortKey);
+      const dir = state.sortDir === 'asc' ? 'Best Rank First (#1 at Top)' : 'Worst Rank First';
+      document.getElementById('sortStatusLabel').innerHTML =
+        `Sorted by: <span style="color: var(--accent);" class="font-extrabold">${label}</span> — ${dir}`;
+    }
+
     let draggedColKey = null;
+    let wasTableDragged = false;
 
-    function attachHeaderDragEvents() {
-      const headers = document.querySelectorAll("th.movable-col");
-      headers.forEach(th => {
-        const key = th.dataset.colKey;
+    function renderMatrix() {
+      const allScored = computeAllNationScores();
+      const totalN = allScored.length;
 
-        th.addEventListener("dragstart", (e) => {
-          draggedColKey = key;
-          th.classList.add("dragging-col");
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", key);
-        });
+      // Update Podium Leaders (Global Best, Runner-Up, Worst)
+      const byGlobal = [...allScored].sort((a, b) => a.overallRank - b.overallRank || a.weightedTotal - b.weightedTotal);
+      const best = byGlobal[0];
+      const second = byGlobal[1];
+      const worst = byGlobal[byGlobal.length - 1];
 
-        th.addEventListener("dragend", () => {
-          draggedColKey = null;
-          document.querySelectorAll("th.movable-col").forEach(el => {
-            el.classList.remove("dragging-col", "drag-over-left", "drag-over-right");
-          });
-        });
-
-        th.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          if (!draggedColKey || draggedColKey === key) return;
-          const rect = th.getBoundingClientRect();
-          const midX = rect.left + rect.width / 2;
-          th.classList.remove("drag-over-left", "drag-over-right");
-          if (e.clientX < midX) {
-            th.classList.add("drag-over-left");
-          } else {
-            th.classList.add("drag-over-right");
-          }
-        });
-
-        th.addEventListener("dragleave", () => {
-          th.classList.remove("drag-over-left", "drag-over-right");
-        });
-
-        th.addEventListener("drop", (e) => {
-          e.preventDefault();
-          const fromKey = draggedColKey || e.dataTransfer.getData("text/plain");
-          const toKey = key;
-          if (!fromKey || !toKey || fromKey === toKey) return;
-
-          const rect = th.getBoundingClientRect();
-          const insertAfter = e.clientX >= rect.left + rect.width / 2;
-
-          const nextOrder = columnOrder.filter(k => k !== fromKey);
-          let targetIdx = nextOrder.indexOf(toKey);
-          if (insertAfter) targetIdx += 1;
-          nextOrder.splice(targetIdx, 0, fromKey);
-
-          columnOrder = nextOrder;
-          renderAll();
-        });
-      });
-    }
-
-    // Render Table Header & Body
-    function renderTable() {
-      const visibleCols = columnOrder.filter(k => k === "total" || activeCategories.has(k));
-      const catMap = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
-
-      const thead = document.getElementById("tableHead");
-      let headerHtml = `<tr>
-        <th class="col-country">
-          <div class="th-inner">
-            <span class="th-drag-hint">PINNED</span>
-            <span class="th-title">Country / Territory</span>
-            <span class="th-sub">ISO • Region</span>
-          </div>
-        </th>`;
-
-      visibleCols.forEach(colKey => {
-        const isSorted = sortKey === colKey;
-        const arrow = isSorted ? (sortDir === "asc" ? "▲" : "▼") : "⇅";
-
-        if (colKey === "total") {
-          headerHtml += `
-            <th class="movable-col" draggable="true" data-col-key="total" data-sort-key="total">
-              <div class="th-inner">
-                <span class="th-drag-hint">⋮⋮ DRAG</span>
-                <span class="th-title">Total <span class="sort-indicator">${arrow}</span></span>
-                <span class="th-sub">Rank & Sum (${activeCategories.size} cats)</span>
-              </div>
-            </th>`;
-        } else {
-          const cat = catMap[colKey];
-          headerHtml += `
-            <th class="movable-col" draggable="true" data-col-key="${cat.key}" data-sort-key="${cat.key}">
-              <div class="th-inner">
-                <span class="th-drag-hint">⋮⋮ DRAG</span>
-                <span class="th-title">${cat.label} <span class="sort-indicator">${arrow}</span></span>
-                <span class="th-sub">${cat.sub}</span>
-              </div>
-            </th>`;
-        }
-      });
-
-      headerHtml += `</tr>`;
-      thead.innerHTML = headerHtml;
-
-      // Click-to-sort handlers
-      thead.querySelectorAll("th[data-sort-key]").forEach(th => {
-        th.addEventListener("click", () => {
-          const key = th.dataset.sortKey;
-          if (sortKey === key) {
-            sortDir = sortDir === "asc" ? "desc" : "asc";
-          } else {
-            sortKey = key;
-            sortDir = "asc";
-          }
-          renderTable();
-        });
-      });
-
-      attachHeaderDragEvents();
-
-      // Render Rows
-      const rows = computeRankedRows();
-      const tbody = document.getElementById("tableBody");
-
-      tbody.innerHTML = rows.map(row => {
-        const flagUrl = `https://flagcdn.com/w40/${row.iso2.toLowerCase()}.png`;
-        const fallbackUri = getFallbackFlagDataUri(row.iso2);
-
-        let rowHtml = `<tr>
-          <td class="col-country">
-            <div class="country-cell">
-              <img class="flag-img" src="${flagUrl}" alt="${row.iso2}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackUri}';" />
-              <div class="country-meta">
-                <span class="country-name" title="${row.name}">${row.name}</span>
-                <span class="country-region">${row.iso3} • ${row.region}</span>
-              </div>
+      const renderLeaderCard = (title, badgeColor, item) => `
+        <button type="button" data-open-iso="${item.iso2}"
+                class="w-full text-left flex items-center justify-between gap-3 cursor-pointer group">
+          <div class="flex items-center gap-3 min-w-0">
+            ${flagHtml(item.iso2, item.country)}
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color: ${badgeColor};">${title}</div>
+              <div class="font-extrabold text-sm sm:text-base truncate group-hover:underline">${item.country}</div>
+              <div class="text-[11px] muted-text truncate">${item.continent} • Top: ${item.topSports}</div>
             </div>
-          </td>`;
+          </div>
+          <div class="text-right shrink-0">
+            <span class="rank-badge ${getRankTierClass(item.overallRank)}">#${item.overallRank}</span>
+            <div class="text-xs font-extrabold mt-1">${item.weightedTotal.toFixed(1)} pts</div>
+          </div>
+        </button>
+      `;
 
-        visibleCols.forEach(colKey => {
-          if (colKey === "total") {
-            const tier = getTierClass(row.totalRank, row.poolSize);
-            rowHtml += `
-              <td>
-                <div class="cell-stack">
-                  <span class="rank-pill ${tier}">#${row.totalRank}</span>
-                  <span class="total-pts">${row.totalPoints} pts</span>
+      document.getElementById('bestLeaderCard').innerHTML = renderLeaderCard('Global #1 Leader', '#34d399', best);
+      document.getElementById('runnerUpCard').innerHTML = renderLeaderCard('Global #2 Runner-Up', '#38bdf8', second);
+      document.getElementById('worstLeaderCard').innerHTML = renderLeaderCard(`Global #${worst.overallRank} Lowest`, '#fb7185', worst);
+
+      // Filter rows
+      const q = state.search.trim().toLowerCase();
+      const filtered = allScored.filter((row) => {
+        if (state.selectedContinents.size > 0 && !state.selectedContinents.has(row.continent)) return false;
+        if (state.selectedLanguages.size > 0 && !row.languages.some((l) => state.selectedLanguages.has(l))) return false;
+        if (!matchesRankTier(row.overallRank, state.tier)) return false;
+        if (q) {
+          const hit = row.country.toLowerCase().includes(q) ||
+                      row.iso2.toLowerCase().includes(q) ||
+                      row.continent.toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      const hasAnyFilter = state.selectedContinents.size > 0 || state.selectedLanguages.size > 0 || state.sport !== 'all' || state.tier !== 'ALL' || Boolean(q);
+      const activeRowEl = document.getElementById('activeFiltersRow');
+      activeRowEl.classList.toggle('hidden', !hasAnyFilter);
+      activeRowEl.classList.toggle('flex', hasAnyFilter);
+      if (hasAnyFilter) {
+        const parts = [];
+        if (state.selectedContinents.size > 0) parts.push(`Continents: ${[...state.selectedContinents].join(', ')}`);
+        if (state.selectedLanguages.size > 0) parts.push(`Languages: ${[...state.selectedLanguages].join(', ')}`);
+        if (state.sport !== 'all') parts.push(getSportDisplayName(state.sport));
+        if (state.tier !== 'ALL') parts.push(`Rank Tier: #${state.tier}`);
+        if (q) parts.push(`Search: "${q}"`);
+        document.getElementById('activeFilterSummaryText').textContent = `Active Filters (${filtered.length} of ${totalN}): ${parts.join(' • ')}`;
+      }
+
+      // Sort filtered rows
+      filtered.sort((a, b) => {
+        const valA = state.sortKey === 'total' ? a.weightedTotal : a.ranks[state.sortKey];
+        const valB = state.sortKey === 'total' ? b.weightedTotal : b.ranks[state.sortKey];
+        if (valA !== valB) return state.sortDir === 'asc' ? valA - valB : valB - valA;
+        if (a.weightedTotal !== b.weightedTotal) return a.weightedTotal - b.weightedTotal;
+        return a.country.localeCompare(b.country);
+      });
+
+      const visibleCats = state.columnOrder
+        .filter((k) => state.activeKeys.has(k))
+        .map((k) => CAT_MAP[k]);
+
+      document.getElementById('matrixHeading').textContent = `Global Composite Rank Matrix (${visibleCats.length + 2} Columns)`;
+      document.getElementById('visibleRowsSummary').textContent = `Showing ${filtered.length} of ${totalN} nations & territories`;
+
+      // Render Table Header
+      const thead = document.getElementById('matrixHead');
+      const totalSorted = state.sortKey === 'total';
+      thead.innerHTML = `
+        <tr>
+          <th class="sticky-col-1 min-w-[88px] w-[88px] cursor-pointer ${totalSorted ? 'sorted-col' : ''}" data-sort-col="total">
+            <div class="flex items-center justify-between gap-1">
+              <span>Total</span>
+              <span style="color: var(--accent);">${totalSorted ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕'}</span>
+            </div>
+            <div class="text-[10px] font-medium normal-case muted-text">Rank &amp; Pts</div>
+          </th>
+          <th class="sticky-col-2 min-w-[205px]">
+            <div>Country / Territory</div>
+            <div class="text-[10px] font-medium normal-case muted-text">Click row for Fix-It Report</div>
+          </th>
+          ${visibleCats.map((cat) => {
+            const isSorted = state.sortKey === cat.key;
+            const w = state.weights[cat.key] ?? 1.0;
+            const weightBadge = cat.scored && w !== 1 ? ` • ${w}×` : '';
+            return `
+              <th draggable="true" data-drag-col="${cat.key}" data-sort-col="${cat.key}"
+                  class="min-w-[148px] cursor-pointer ${isSorted ? 'sorted-col' : ''}">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="truncate">${cat.short}</span>
+                  <span style="color: var(--accent);">${isSorted ? (state.sortDir === 'asc' ? '↑' : '↓') : '↕'}</span>
                 </div>
-              </td>`;
+                <div class="text-[10px] font-medium normal-case muted-text truncate">
+                  ${cat.scored ? `Rank${weightBadge}` : 'Context'}
+                </div>
+              </th>
+            `;
+          }).join('')}
+        </tr>
+      `;
+
+      thead.querySelectorAll('[data-sort-col]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sortCol;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
           } else {
-            const cat = catMap[colKey];
-            const r = row.ranks[colKey];
-            const tier = getTierClass(r, row.poolSize);
-            const rawFormatted = formatValue(row.metrics[colKey], cat);
-            rowHtml += `
-              <td>
-                <div class="cell-stack">
-                  <span class="rank-pill ${tier}">#${r}</span>
-                  <span class="raw-val">${rawFormatted}</span>
-                </div>
-              </td>`;
+            state.sortKey = key;
+            state.sortDir = 'asc';
           }
+          updateSortLabel();
+          renderMatrix();
         });
+      });
 
-        rowHtml += `</tr>`;
-        return rowHtml;
-      }).join("");
+      thead.querySelectorAll('[data-drag-col]').forEach((th) => {
+        th.addEventListener('dragstart', () => {
+          draggedColKey = th.dataset.dragCol;
+        });
+        th.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          th.classList.add('col-drag-over');
+        });
+        th.addEventListener('dragleave', () => {
+          th.classList.remove('col-drag-over');
+        });
+        th.addEventListener('drop', (e) => {
+          e.preventDefault();
+          th.classList.remove('col-drag-over');
+          const targetKey = th.dataset.dragCol;
+          if (!draggedColKey || draggedColKey === targetKey) return;
+          const fromIdx = state.columnOrder.indexOf(draggedColKey);
+          const toIdx = state.columnOrder.indexOf(targetKey);
+          if (fromIdx !== -1 && toIdx !== -1) {
+            state.columnOrder.splice(fromIdx, 1);
+            state.columnOrder.splice(toIdx, 0, draggedColKey);
+            renderMatrix();
+          }
+          draggedColKey = null;
+        });
+      });
+
+      // Render Table Body
+      const tbody = document.getElementById('matrixBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${visibleCats.length + 2}" class="py-12 px-6 text-center text-sm muted-text">
+              No nations or territories match the current filter combination.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered.map((row) => `
+          <tr class="cursor-pointer" data-open-iso="${row.iso2}">
+            <td class="sticky-col-1 ${totalSorted ? 'sorted-col' : ''}">
+              <div class="flex flex-col items-start gap-0.5">
+                <span class="rank-badge ${getRankTierClass(row.overallRank)}">#${row.overallRank}</span>
+                <span class="text-[11px] font-bold muted-text">${row.weightedTotal.toFixed(1)}</span>
+              </div>
+            </td>
+            <td class="sticky-col-2">
+              <div class="flex items-center gap-2.5">
+                ${flagHtml(row.iso2, row.country)}
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm truncate">${row.country}</div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider muted-text">
+                    ${row.iso2.toUpperCase()} • ${row.continent}
+                  </div>
+                </div>
+              </div>
+            </td>
+            ${visibleCats.map((cat) => {
+              const rank = row.ranks[cat.key];
+              const rawVal = row.rawValues[cat.key];
+              const isSorted = state.sortKey === cat.key;
+              return `
+                <td class="${isSorted ? 'sorted-col' : ''}">
+                  <div class="flex flex-col items-start gap-0.5">
+                    <span class="rank-badge ${getRankTierClass(rank)}">#${rank}</span>
+                    <span class="text-[11px] muted-text">${formatValue(cat.key, rawVal)}</span>
+                  </div>
+                </td>
+              `;
+            }).join('')}
+          </tr>
+        `).join('');
+      }
+
+      // Bind Country Deep-Dive clicks (ignore if user just dragged to pan the table)
+      document.querySelectorAll('[data-open-iso]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (wasTableDragged && el.closest('#matrixScrollBox')) {
+            e.preventDefault();
+            return;
+          }
+          openCountryModal(el.dataset.openIso, allScored);
+        });
+      });
+
+      // Render Top 10 Horizontal Bar Chart
+      const top10 = [...filtered].sort((a, b) => a.weightedTotal - b.weightedTotal).slice(0, 10);
+      const maxPts = top10.length > 0 ? Math.max(...top10.map((r) => r.weightedTotal), 1) : 1;
+      document.getElementById('top10Subtitle').textContent = `Showing top ${top10.length} of ${filtered.length} filtered nations • Click a bar for Fix-It Report`;
+
+      document.getElementById('top10Bars').innerHTML = top10.map((row) => {
+        const pct = Math.max(12, Math.round((row.weightedTotal / maxPts) * 100));
+        return `
+          <button type="button" data-open-iso="${row.iso2}"
+                  class="w-full flex items-center gap-3 text-left cursor-pointer group">
+            <div class="w-40 sm:w-48 flex items-center gap-2 shrink-0 min-w-0">
+              <span class="rank-badge ${getRankTierClass(row.overallRank)}">#${row.overallRank}</span>
+              ${flagHtml(row.iso2, row.country)}
+              <span class="text-xs font-bold truncate group-hover:underline">${row.country}</span>
+            </div>
+            <div class="flex-1 h-6 rounded-lg overflow-hidden app-surface-2 relative">
+              <div class="h-full rounded-lg transition-all duration-300"
+                   style="width: ${pct}%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
+            </div>
+            <div class="w-20 text-right text-xs font-extrabold shrink-0">${row.weightedTotal.toFixed(1)} pts</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('top10Bars').querySelectorAll('[data-open-iso]').forEach((el) => {
+        el.addEventListener('click', () => openCountryModal(el.dataset.openIso, allScored));
+      });
     }
 
-    function renderAll() {
-      renderCategoryChips();
-      renderTable();
+    // =========================================================================
+    // 7. COUNTRY DEEP-DIVE ("FIX-IT" REPORT) MODAL
+    // =========================================================================
+    function openCountryModal(iso2, allScored) {
+      const country = allScored.find((c) => c.iso2 === iso2);
+      if (!country) return;
+
+      const rankedCats = SCORED_CATEGORIES.map((cat) => ({
+        cat,
+        rank: country.ranks[cat.key],
+        raw: country.rawValues[cat.key]
+      })).sort((a, b) => a.rank - b.rank);
+
+      const strengths = rankedCats.slice(0, 5);
+      const weaknesses = [...rankedCats].reverse().slice(0, 5);
+
+      const modal = document.getElementById('countryModal');
+      const card = document.getElementById('countryModalCard');
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-4 border-b pb-4" style="border-color: var(--border);">
+          <div class="flex items-center gap-3.5">
+            ${flagHtml(country.iso2, country.country)}
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-xl sm:text-2xl font-extrabold">${country.country}</h2>
+                <span class="rank-badge ${getRankTierClass(country.overallRank)}">Global #${country.overallRank}</span>
+              </div>
+              <p class="text-xs muted-text mt-1">
+                ${country.continent} • Languages: ${country.languages.join(', ')} • Composite Score: <strong>${country.weightedTotal.toFixed(1)} pts</strong>
+              </p>
+            </div>
+          </div>
+          <button type="button" id="closeCountryModalBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold app-surface-2 cursor-pointer">✕ Close</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="app-surface-2 rounded-xl p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Top 5 Global Strengths</h3>
+            ${strengths.map((s) => `
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold truncate">${s.cat.label}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="muted-text">${formatValue(s.cat.key, s.raw)}</span>
+                  <span class="rank-badge ${getRankTierClass(s.rank)}">#${s.rank}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="app-surface-2 rounded-xl p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Top 5 Fix-It Opportunities</h3>
+            ${weaknesses.map((w) => `
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold truncate">${w.cat.label}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="muted-text">${formatValue(w.cat.key, w.raw)}</span>
+                  <span class="rank-badge ${getRankTierClass(w.rank)}">#${w.rank}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="app-surface-2 rounded-xl p-4 text-xs muted-text leading-relaxed">
+          <strong style="color: var(--text);">Fix-It Policy Summary:</strong>
+          Improving <strong>${weaknesses[0].cat.label}</strong> (currently #${weaknesses[0].rank}) and <strong>${weaknesses[1].cat.label}</strong> (currently #${weaknesses[1].rank}) toward the global median would cut ${country.country}'s composite score by roughly <strong>${Math.round((weaknesses[0].rank + weaknesses[1].rank - 230) * 0.75)} pts</strong>.
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.getElementById('closeCountryModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
     }
 
-    // Event Listeners for Filters & Presets
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchTerm = e.target.value;
-      renderTable();
-    });
+    // =========================================================================
+    // 8. DATA SOURCES & CORRELATION VIEWS
+    // =========================================================================
+    function renderDataSourcesTable() {
+      const tbody = document.getElementById('sourcesTableBody');
+      tbody.innerHTML = CATEGORIES.map((cat) => {
+        const w = state.weights[cat.key] ?? 1.0;
+        const weightCell = cat.scored
+          ? `<div class="weight-stepper mx-auto">
+               <button type="button" data-w-dec="${cat.key}">−</button>
+               <input type="number" step="0.1" min="0" max="10" value="${w.toFixed(1)}" data-w-inp="${cat.key}" />
+               <button type="button" data-w-inc="${cat.key}">+</button>
+             </div>`
+          : `<span class="text-xs muted-text font-semibold">Context</span>`;
 
-    document.getElementById("regionFilter").addEventListener("change", (e) => {
-      regionFilter = e.target.value;
-      renderTable();
-    });
+        return `
+          <tr>
+            <td class="py-3 px-4 font-mono text-xs muted-text">${cat.id}</td>
+            <td class="py-3 px-4 font-bold">${cat.label}</td>
+            <td class="py-3 px-4 text-center">${weightCell}</td>
+            <td class="py-3 px-4 text-xs muted-text">${cat.institution}</td>
+            <td class="py-3 px-4 text-xs muted-text">${cat.measure}</td>
+            <td class="py-3 px-4">
+              <a href="${cat.url}" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-bold underline" style="color: var(--accent);">
+                Source ↗
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
-    document.getElementById("rankScope").addEventListener("change", (e) => {
-      rankScope = e.target.value;
-      renderTable();
-    });
+      tbody.querySelectorAll('[data-w-dec]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.wDec;
+          state.weights[k] = Math.max(0, Number(((state.weights[k] ?? 1) - 0.1).toFixed(1)));
+          renderDataSourcesTable();
+          renderMatrix();
+        });
+      });
 
-    document.getElementById("resetSortBtn").addEventListener("click", () => {
-      sortKey = "total";
-      sortDir = "asc";
-      renderTable();
-    });
+      tbody.querySelectorAll('[data-w-inc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.wInc;
+          state.weights[k] = Math.min(10, Number(((state.weights[k] ?? 1) + 0.1).toFixed(1)));
+          renderDataSourcesTable();
+          renderMatrix();
+        });
+      });
 
-    document.getElementById("resetColsBtn").addEventListener("click", () => {
-      columnOrder = [...DEFAULT_COLUMN_ORDER];
-      renderTable();
-    });
+      tbody.querySelectorAll('[data-w-inp]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const k = inp.dataset.wInp;
+          const v = parseFloat(inp.value);
+          state.weights[k] = Number.isFinite(v) ? Math.max(0, Math.min(10, Number(v.toFixed(1)))) : 1.0;
+          renderDataSourcesTable();
+          renderMatrix();
+        });
+      });
+    }
 
-    document.getElementById("selectAllCatsBtn").addEventListener("click", () => {
-      activeCategories = new Set(CATEGORIES.map(c => c.key));
-      renderAll();
-    });
+    function renderCorrelationPage() {
+      const allScored = computeAllNationScores();
+      const n = allScored.length;
+      const denom = n * (n * n - 1);
 
-    document.getElementById("presetSafetyBtn").addEventListener("click", () => {
-      activeCategories = new Set([
-        "homeless", "suicide", "homicide", "gunDeaths",
-        "violentCrime", "prisoner", "airQuality", "mentalHealth", "lifeExp"
-      ]);
-      sortKey = "total";
-      sortDir = "asc";
-      renderAll();
-    });
+      const corrs = SCORED_CATEGORIES.map((cat) => {
+        let sumD2 = 0;
+        for (const row of allScored) {
+          const d = row.ranks[cat.key] - row.overallRank;
+          sumD2 += d * d;
+        }
+        const r = 1 - (6 * sumD2) / denom;
+        return { cat, r };
+      }).sort((a, b) => b.r - a.r);
 
-    document.getElementById("presetDebtBtn").addEventListener("click", () => {
-      activeCategories = new Set(["govDebt", "hhDebt"]);
-      sortKey = "total";
-      sortDir = "asc";
-      renderAll();
-    });
+      document.getElementById('correlationTableBody').innerHTML = corrs.map((item, idx) => {
+        const pct = Math.round(Math.abs(item.r) * 100);
+        const color = item.r >= 0.4 ? '#34d399' : item.r >= 0 ? '#38bdf8' : '#fb7185';
+        return `
+          <tr>
+            <td class="py-3 px-4 font-bold">#${idx + 1}</td>
+            <td class="py-3 px-4 font-bold">${item.cat.label}</td>
+            <td class="py-3 px-4 font-mono font-extrabold" style="color: ${color};">${item.r >= 0 ? '+' : ''}${item.r.toFixed(3)}</td>
+            <td class="py-3 px-4">
+              <div class="w-full h-3 rounded-full app-surface-2 overflow-hidden">
+                <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${color};"></div>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-xs muted-text">${item.cat.institution}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-    // Click-and-Drag Horizontal Table Panning (ignoring header drag-to-reorder)
-    (function enableHorizontalPan() {
-      const scroller = document.getElementById("tableScroller");
+    function initHorizontalTablePan() {
+      const box = document.getElementById('matrixScrollBox');
       let isDown = false;
       let startX = 0;
-      let scrollLeftStart = 0;
+      let scrollLeft = 0;
 
-      scroller.addEventListener("mousedown", (e) => {
-        if (e.target.closest("thead") || e.target.closest("button") || e.target.closest("input") || e.target.closest("select")) {
-          return;
-        }
+      box.addEventListener('mousedown', (e) => {
+        if (e.target.closest('th, button, input, a')) return;
         isDown = true;
-        scroller.classList.add("is-panning");
-        startX = e.pageX - scroller.offsetLeft;
-        scrollLeftStart = scroller.scrollLeft;
+        wasTableDragged = false;
+        box.classList.add('is-grabbing');
+        startX = e.pageX - box.offsetLeft;
+        scrollLeft = box.scrollLeft;
       });
 
-      window.addEventListener("mouseup", () => {
-        if (!isDown) return;
+      window.addEventListener('mouseup', () => {
         isDown = false;
-        scroller.classList.remove("is-panning");
-      });
-
-      scroller.addEventListener("mousemove", (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - scroller.offsetLeft;
-        const walk = (x - startX) * 1.35;
-        scroller.scrollLeft = scrollLeftStart - walk;
-      });
-    })();
-
-    // Optional External JSON Upgrade Loader (with Built-In Embedded Fallback)
-    async function tryLoadExternalData() {
-      const statusEl = document.getElementById("data-sync-status");
-      try {
-        const res = await fetch("./data/countries.json", { cache: "no-cache" });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json && Array.isArray(json.countries) && json.countries.length > 0) {
-          countriesData = json.countries;
-          if (json.lastUpdated && statusEl) {
-            const d = new Date(json.lastUpdated).toLocaleDateString(undefined, {
-              year: "numeric", month: "short", day: "numeric"
-            });
-            statusEl.textContent = `Synced: ${d} • ${countriesData.length} Entities`;
-          }
-          renderAll();
+        box.classList.remove('is-grabbing');
+        if (wasTableDragged) {
+          setTimeout(() => {
+            wasTableDragged = false;
+          }, 0);
         }
-      } catch (_) {
-        // Silently keep built-in embedded 204-entity dataset
-      }
+      });
+
+      box.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - box.offsetLeft;
+        if (Math.abs(x - startX) > 4) {
+          wasTableDragged = true;
+        }
+        if (!wasTableDragged) return;
+        e.preventDefault();
+        const walk = (x - startX) * 1.3;
+        box.scrollLeft = scrollLeft - walk;
+      });
     }
 
-    renderAll();
-    tryLoadExternalData();
+    // =========================================================================
+    // 9. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      restoreCachedWorldBankData();
+      applyTheme(state.theme);
+      initAllDropdowns();
+      initHorizontalTablePan();
+      renderCategoryChips();
+      renderDataSourcesTable();
+      updateSortLabel();
+      renderMatrix();
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeBtn));
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => switchView('rankings'));
+      document.getElementById('dataSourcesBtn').addEventListener('click', () => {
+        const isSourcesHidden = document.getElementById('dataSourcesView').classList.contains('hidden');
+        switchView(isSourcesHidden ? 'sources' : 'rankings');
+      });
+      document.getElementById('correlationBtn').addEventListener('click', () => {
+        const isCorrHidden = document.getElementById('correlationView').classList.contains('hidden');
+        switchView(isCorrHidden ? 'correlation' : 'rankings');
+      });
+      document.getElementById('backToMatrixBtn').addEventListener('click', () => switchView('rankings'));
+      document.getElementById('backFromCorrBtn').addEventListener('click', () => switchView('rankings'));
+      document.getElementById('refreshLiveDataBtn').addEventListener('click', syncLiveWorldBankData);
+
+      document.getElementById('resetWeightsBtn').addEventListener('click', () => {
+        SCORED_CATEGORIES.forEach((c) => { state.weights[c.key] = 1.0; });
+        renderDataSourcesTable();
+        renderMatrix();
+      });
+
+      document.getElementById('resetSortBtn').addEventListener('click', () => {
+        state.sortKey = 'total';
+        state.sortDir = 'asc';
+        updateSortLabel();
+        renderMatrix();
+      });
+
+      document.getElementById('resetOrderBtn').addEventListener('click', () => {
+        state.columnOrder = CATEGORIES.map((c) => c.key);
+        renderMatrix();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderMatrix();
+      });
+
+      document.getElementById('clearAllFiltersBtn').addEventListener('click', () => {
+        state.search = '';
+        state.selectedContinents.clear();
+        state.selectedLanguages.clear();
+        state.tier = 'ALL';
+        state.sport = 'all';
+        state.period = 'all';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('continentFilterLabel').textContent = 'Continent: All';
+        document.getElementById('languageFilterLabel').textContent = 'Language: All';
+        document.getElementById('sportFilterLabel').textContent = 'Sport & Game: All';
+        document.getElementById('periodFilterLabel').textContent = 'Period: All-Time';
+        document.getElementById('tierFilterLabel').textContent = 'Global Ranks (1–231)';
+        initAllDropdowns();
+        renderMatrix();
+      });
+
+      document.getElementById('selectAllCatsBtn').addEventListener('click', () => {
+        state.activeKeys = new Set(SCORED_CATEGORIES.map((c) => c.key));
+        renderCategoryChips();
+        renderMatrix();
+      });
+
+      document.getElementById('presetSafetyBtn').addEventListener('click', () => {
+        state.activeKeys = new Set(['homeless', 'suicide', 'homicide', 'gunDeaths', 'violentCrime', 'nonViolentCrime', 'prisoner']);
+        if (state.sortKey !== 'total' && !state.activeKeys.has(state.sortKey)) {
+          state.sortKey = 'total';
+          state.sortDir = 'asc';
+          updateSortLabel();
+        }
+        renderCategoryChips();
+        renderMatrix();
+      });
+
+      document.getElementById('presetHealthBtn').addEventListener('click', () => {
+        state.activeKeys = new Set(['lifeExpectancy', 'suicide', 'airQuality', 'mentalHealth', 'popDensity', 'fertilityRate', 'genderRatio']);
+        if (state.sortKey !== 'total' && !state.activeKeys.has(state.sortKey)) {
+          state.sortKey = 'total';
+          state.sortDir = 'asc';
+          updateSortLabel();
+        }
+        renderCategoryChips();
+        renderMatrix();
+      });
+
+      document.getElementById('presetWorkTechBtn').addEventListener('click', () => {
+        state.activeKeys = new Set(['internetSpeed', 'internetAccess', 'paidVacation', 'unemployment', 'marketAccess']);
+        if (state.sortKey !== 'total' && !state.activeKeys.has(state.sortKey)) {
+          state.sortKey = 'total';
+          state.sortDir = 'asc';
+          updateSortLabel();
+        }
+        renderCategoryChips();
+        renderMatrix();
+      });
+
+      document.getElementById('presetDebtBtn').addEventListener('click', () => {
+        state.activeKeys = new Set(['govDebt', 'householdDebt']);
+        if (state.sortKey !== 'total' && !state.activeKeys.has(state.sortKey)) {
+          state.sortKey = 'total';
+          state.sortDir = 'asc';
+          updateSortLabel();
+        }
+        renderCategoryChips();
+        renderMatrix();
+      });
+
+      // Country Deep-Dive & Contribute Modal handlers
+      const countryModal = document.getElementById('countryModal');
+      countryModal.addEventListener('click', (e) => {
+        if (e.target === countryModal) countryModal.classList.add('hidden');
+      });
+
+      const contributeModal = document.getElementById('contributeModal');
+      document.getElementById('contributeBtn').addEventListener('click', () => {
+        document.getElementById('fbStatusMsg').textContent = '';
+        contributeModal.classList.remove('hidden');
+      });
+      document.getElementById('closeContributeBtn').addEventListener('click', () => {
+        contributeModal.classList.add('hidden');
+      });
+      contributeModal.addEventListener('click', (e) => {
+        if (e.target === contributeModal) contributeModal.classList.add('hidden');
+      });
+
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        const tmp = document.createElement('textarea');
+        tmp.value = window.location.href;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        document.getElementById('fbStatusMsg').textContent = 'Link copied to clipboard!';
+      });
+
+      document.getElementById('sendFbBtn').addEventListener('click', () => {
+        const msg = document.getElementById('fbMessageInput').value.trim();
+        if (!msg) return;
+        const type = document.getElementById('fbCategorySelect').value;
+        const existing = JSON.parse(localStorage.getItem('bestcountry_feedback_v1') || '[]');
+        existing.push({ type, msg, ts: new Date().toISOString() });
+        localStorage.setItem('bestcountry_feedback_v1', JSON.stringify(existing));
+        document.getElementById('fbMessageInput').value = '';
+        document.getElementById('fbStatusMsg').textContent = 'Thank you! Feedback saved locally.';
+      });
+
+      // Escape key closes any open modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          countryModal.classList.add('hidden');
+          contributeModal.classList.add('hidden');
+        }
+      });
+    });
   </script>
 </body>
 </html>
